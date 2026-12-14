@@ -1,0 +1,10 @@
+﻿qid,label,run,elapsed_ms,client_ms,rows_returned,sample
+V1_replay,证据包: CARE A 场 2015-07 窗口内故障声明 + Allen 邻接,1,299,342,20,1565181 | SIM.CARE_A | anomaly|Transformer failure | 2015-07-29 13:20:00.000 UTC | 2015-08-12 13:10:00.000 | before | anomaly|Transformer failure -> normal|
+V1_replay,证据包: CARE A 场 2015-07 窗口内故障声明 + Allen 邻接,2,322,330,20,1565181 | SIM.CARE_A | anomaly|Transformer failure | 2015-07-29 13:20:00.000 UTC | 2015-08-12 13:10:00.000 | before | anomaly|Transformer failure -> normal|
+V1_replay,证据包: CARE A 场 2015-07 窗口内故障声明 + Allen 邻接,3,309,320,20,1565181 | SIM.CARE_A | anomaly|Transformer failure | 2015-07-29 13:20:00.000 UTC | 2015-08-12 13:10:00.000 | before | anomaly|Transformer failure -> normal|
+V2_allen,Allen 算子: 全部 meets/contains/during 事件对,1,43,50,3,overlaps | 28
+V2_allen,Allen 算子: 全部 meets/contains/during 事件对,2,40,47,3,overlaps | 28
+V2_allen,Allen 算子: 全部 meets/contains/during 事件对,3,42,53,3,overlaps | 28
+V3_topo,拓扑版本绑定: version 0-2 的开关状态声明 (一等属性查询),1,172,181,3,0 | 57 | 55
+V3_topo,拓扑版本绑定: version 0-2 的开关状态声明 (一等属性查询),2,155,163,3,0 | 57 | 55
+V3_topo,拓扑版本绑定: version 0-2 的开关状态声明 (一等属性查询),3,131,137,3,0 | 57 | 55

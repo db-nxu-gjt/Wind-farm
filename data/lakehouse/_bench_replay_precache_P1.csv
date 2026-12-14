@@ -1,0 +1,23 @@
+﻿qid,label,variant,run,elapsed_ms,client_ms,rows_returned
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,1,179,222,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,2,207,213,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,3,193,198,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,4,168,174,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,5,180,186,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,6,214,241,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,7,215,220,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,8,169,192,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,9,192,199,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,10,194,199,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,11,195,230,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,1,40,49,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,2,36,42,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,3,37,42,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,4,38,45,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,5,37,44,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,6,36,40,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,7,37,44,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,8,36,41,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,9,36,42,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,10,61,66,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,11,38,46,20

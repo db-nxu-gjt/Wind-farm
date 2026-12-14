@@ -1,0 +1,12 @@
+"# claims scale (10^3, 三次中位)"
+n_versions,full_rebuild_ms,full_rebuild_wall,delta_read_ms,delta_read_wall,index_query_ms,index_query_wall,ratio_rebuild_vs_index,rowset_ok
+100,382,158,317,146,182,8,2.1,OK
+500,292,144,256,146,183,6,1.6,OK
+1000,243,143,246,126,185,5,1.31,OK
+2019,246,133,231,120,187,6,1.32,OK
+
+# load scale (10^4)
+n_versions,variant,elapsed_ms,wall_ms,note
+10000,full_rebuild,2625,37688,"20 万行/10k 快照小文件, 元数据规划主导 (先导 count(*)=272s)"
+10000,delta_read,2299,9,version_id=10000 单版本 20 行
+10000,incremental_commit_ref,,,步骤3 已测: 每版本 append commit P50 58.6ms@100 → 210.4ms@10k (不重测)

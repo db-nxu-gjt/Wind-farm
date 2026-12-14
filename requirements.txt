@@ -1,0 +1,36 @@
+# SR1 lakehouse / temporal knowledge graph research scripts
+# 依赖下限按 scripts/*.py 实际 import 整理 (python scripts/xxx.py 从仓库根目录运行)
+
+# 数据处理
+pandas>=2.0
+numpy>=1.24
+pyarrow>=14
+duckdb>=0.9
+
+# Iceberg / Nessie / S3 湖仓栈
+pyiceberg[s3]>=0.7
+boto3>=1.28
+
+# 图与时序基线
+neo4j>=5.0
+nebula3-python>=3.8
+psycopg2-binary>=2.9
+
+# Trino / HTTP
+requests>=2.31
+aiohttp>=3.9
+
+# ERA5 外部数据源
+cdsapi>=0.7
+netCDF4>=1.6
+
+# Grid2Op 版本爆炸负载
+grid2op>=1.10
+
+# LightRAG 检索式基线 (import 名 lightrag)
+lightrag-hku>=1.5.7
+pyreadr>=0.5
+
+# 论文图表与结果表格
+matplotlib>=3.7
+openpyxl>=3.1

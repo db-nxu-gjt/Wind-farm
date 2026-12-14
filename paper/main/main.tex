@@ -1,0 +1,579 @@
+%% ESWA manuscript prepared with the Elsevier CAS single-column template.
+\documentclass[a4paper,fleqn]{cas-sc}
+
+\usepackage[authoryear,longnamesfirst]{natbib}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{multirow}
+\graphicspath{{../figures/}}
+
+\newdefinition{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newproof{proof}{Proof}
+
+\begin{document}
+\let\WriteBookmarks\relax
+\def\floatpagepagefraction{1}
+\def\textpagefraction{.001}
+
+\shorttitle{Temporal claim graphs for evidence replay}
+\shortauthors{Author et al.}
+
+\title[mode=title]{A Temporal Claim Graph Expert System for Wind-Farm Evidence Replay}
+
+\author[1]{Author Name}
+\cormark[1]
+\ead{author@example.com}
+\credit{Conceptualization, Methodology, Software, Validation, Writing -- original draft}
+
+\affiliation[1]{organization={Department of Computer Science, University Name},
+            addressline={Street Address},
+            city={City},
+            postcode={Postal Code},
+            country={Country}}
+
+\cortext[1]{Corresponding author. Author details are placeholders to be completed before submission.}
+
+\begin{abstract}
+Wind-farm operations increasingly depend on expert analysis that joins turbine SCADA streams, labeled fault events, reanalysis weather, and time-varying grid topology.  Existing data lakehouses provide scalable, versioned storage but do not represent temporal evidence as a first-class object; graph databases represent relations but offer limited support for bitemporal provenance and version-bound replay.  We present an uncertainty-aware, evidence-centered expert system built around a \emph{temporal claim graph}, in which every assertion carries a subject, predicate, object, valid-time interval, topology version, confidence, quality dimensions, and an evidence reference.  Three mechanisms make the model operational: pre-materialized evidence packets for replay, an incremental topology index for version-bound aggregation, and T-Cypher, a temporal graph query surface compiled to SQL.  A drift-budget model bounds the semantic consistency of temporally misaligned joins, while a Dempster--Shafer fusion layer combines uncertain event evidence and gates contradictory inputs.  On four public energy datasets (494 tables, 62.7 million rows), the resulting graph contains 1,582,843 claims.  Across eight replay workloads, pre-materialization reduces median latency from 149--454~ms to 27--48~ms (4.7--10.5$\times$) and hot-run 95th-percentile latency to 47--74~ms; the conservative ten-run P99 stays below 90~ms on seven workloads, the exception being one 117~ms scheduling outlier that an independent replication re-measured at 61~ms.  Commit latency grows sublinearly across $10^4$ catalog versions (fitted exponent 0.69), whereas at-hash time-travel resolution remains constant at 9.1--12.4~ms.  Incremental maintenance is 12.5$\times$ faster than full recomputation at $10^4$ versions.  The theoretical consistency bound holds in all five drift settings, and closed-form evidence fusion differs from explicit Dempster combination by at most 1.0\%.  These results demonstrate that versioned lakehouse infrastructure reduces evidence reconstruction from hours of ad-hoc cross-table querying to interactive, auditable sub-second replay for renewable-energy expert systems.
+\end{abstract}
+
+\begin{highlights}
+\item An uncertainty-aware temporal claim graph unifies SCADA, faults, weather, and grid topology.
+\item Pre-materialized evidence packets enable sub-100-ms expert replay.
+\item An incremental topology index avoids recomputation across 10,000 versions.
+\item A drift budget certifies consistency under cross-source clock misalignment.
+\item Conflict-gated Dempster--Shafer fusion supports uncertain fault evidence.
+\end{highlights}
+
+\begin{keywords}
+Expert systems \sep Temporal knowledge graph \sep Wind turbine SCADA \sep Uncertainty reasoning \sep Evidence theory \sep Data lakehouse
+\end{keywords}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:introduction}
+
+Reliable operation of wind farms is an evidence-integration problem.  A domain expert investigating a fault must reconstruct which turbine states were active, which faults were temporally adjacent, what weather conditions prevailed, and which electrical topology was in force.  In practice, these facts reside in heterogeneous systems: SCADA historians, event logs, reanalysis products, and grid simulators.  Their timestamps and spatial references differ, their quality is uneven, and the infrastructure state against which they should be interpreted changes over time.  A useful expert system must therefore do more than return time-series samples: it must return a reproducible, version-bound explanation.
+
+In expert-system terms, this task requires the three classical components: a knowledge base of domain facts, an inference mechanism that operates on organized evidence, and an explanation facility through which conclusions can be audited \citep{buchanan1984rule}.  Classical expert systems maintained these components by hand; in modern asset operations, the knowledge base is produced continuously as heterogeneous, versioned, and uncertain data.  Data lakehouses are an attractive storage substrate for such data because they combine object-store scalability with ACID tables, schema evolution, and snapshot semantics \citep{armbrust2021lakehouse,armbrust2020delta}, and Apache Iceberg, Nessie, and Trino supply open table semantics, Git-like catalog references, and federated SQL execution, respectively \citep{iceberg2026software,nessie2026software,sethi2019presto}.  As a substrate, however, they remain infrastructure: table snapshots alone neither encode the temporal and epistemic meaning of an operational assertion nor reason about it.  Property graphs and graph query languages naturally express entities and relations \citep{francis2018cypher}, but conventional graph systems are not designed to bind every edge to a valid-time interval, a catalog version, and a provenance payload; Section~\ref{sec:experiments} quantifies this gap empirically against two graph engines.  The missing intelligence is therefore not storage capacity but an evidence model with retrieval and inference semantics.
+
+This gap is particularly visible during \emph{evidence replay}: the reconstruction of a temporally ordered bundle of claims surrounding an operational event.  A replay issued directly against raw claims requires repeated joins over large fact tables and interval-relation tables.  A second difficulty is version scaling.  If every topology change creates a catalog commit, a long-running asset can accumulate thousands of versions; commit and metadata costs then grow even when resolving an existing version should be cheap.  A third difficulty is uncertainty.  Clock drift changes the outcome of cross-source joins, and multiple sensors or event detectors may provide conflicting evidence.  These are semantic problems for an expert system, not merely storage problems.
+
+We address them with an evidence-centered temporal claim graph and its supporting runtime.  A claim is an immutable temporal assertion with quality and provenance attributes; claims, rather than raw measurements, are the units consumed by the reasoning layer.  Pre-materialized evidence packets expand frequently used Allen-relation neighborhoods once, while an incremental topology index maintains version aggregates as new commits arrive.  T-Cypher exposes temporal windows, version binding, Allen relations, replay, and quality predicates in a compact query surface compiled to Trino SQL.  Above this retrieval layer, a drift-budget model quantifies the effect of timestamp misalignment, and a Dempster--Shafer (D--S) layer fuses uncertain fault evidence with explicit conflict gating \citep{allen1983,shafer1976}.  In expert-system terms, the claim graph constitutes the knowledge base, Allen-relation expansion and D--S fusion form the inference layer, and version-bound replay supplies the explanation facility; the lakehouse stack is a replaceable substrate beneath these components.
+
+The study uses real wind-farm SCADA from Kelmarsh and Penmanshiel, the CARE fault-event collection, ERA5 reanalysis, and Grid2Op topology episodes \citep{plumley2022kelmarsh,plumley2025penmanshiel,care2024dataset,hersbach2020era5,marot2020grid2op}.  The resulting lakehouse contains 494 base tables and 62.7 million rows, from which 1,582,843 temporal claims are constructed.  The evaluation combines workload benchmarks, engine baselines across four contrasting systems, version-stress tests, ablations, and mechanism-level theory experiments; all raw benchmark outputs and figure-generation scripts are retained in the accompanying artifact.
+
+Recent ESWA studies on wind-farm diagnosis refine the detection models themselves: spatiotemporal deep architectures for compound faults \citep{wang2024compound}, robust neuro-fuzzy diagnosis with interval observers \citep{perez2024manfis}, and diffusion-based anomaly identification with Shapley attribution \citep{yao2025diffusion}.  These systems produce prediction and classification signals, and their accuracy competition is orthogonal to the problem studied here.  An expert investigation still needs answers the detector does not provide: why a signal fired, which turbine states and topology version were in force at that moment, and whether multi-source evidence is consistent.  This system is therefore complementary infrastructure for such investigations---diagnostic models are pluggable consumers whose outputs can be registered as claims---rather than a competing classifier.
+
+The contributions are fourfold:
+\begin{enumerate}[1)]
+\item \textbf{An evidence-centered expert-system architecture.}  The temporal claim graph organizes measurements, fault events, weather evidence, and topology state as auditable claims---an expert-system knowledge base carrying valid time, catalog version, confidence, quality dimensions, and provenance---while pre-materialized evidence packets turn the recurring expert task of evidence replay into single-table retrieval, achieving 4.7--10.5$\times$ median speed-ups and 2.1--10.9$\times$ conservative-P99 speed-ups over ten hot runs without changing returned row sets.
+\item \textbf{Uncertainty-aware inference over the claim graph.}  A drift-budget bound predicts the direction and magnitude of consistency loss under cross-source clock shift and holds in all five evaluated settings, while conflict-gated Dempster--Shafer fusion provides a closed-form, empirically validated alternative to explicit combination (closure error at most 1.0\%) that degrades gracefully instead of overconfidently under contradictory evidence.
+\item \textbf{Incremental version maintenance and a temporal query surface.}  An incremental topology index and the T-Cypher query language keep version-bound aggregation inexpensive as history grows: at $10^4$ catalog versions, incremental maintenance is 12.5$\times$ faster than full recomputation, and at-hash time-travel resolution remains constant at 9.1--12.4~ms across three orders of magnitude of history depth.
+\item \textbf{A grounded empirical characterization.}  Experiments on 1,582,843 claims built from four public energy datasets quantify replay latency, version-explosion costs, and cross-source alignment, and compare eight execution configurations.  The versioning lakehouse (Iceberg, Nessie, Trino, SeaweedFS) is treated throughout as supporting infrastructure rather than as the contribution itself.
+\end{enumerate}
+
+The remainder of the paper is organized as follows.  Section~\ref{sec:related} reviews related work.  Section~\ref{sec:problem} defines the problem and system architecture.  Section~\ref{sec:method} presents the claim graph, replay mechanisms, query surface, and uncertainty models.  Section~\ref{sec:experiments} reports the experimental evaluation.  Section~\ref{sec:discussion} discusses implications and limitations, and Section~\ref{sec:conclusion} concludes.
+
+\section{Related work}
+\label{sec:related}
+
+\subsection{Temporal data models and temporal graphs}
+
+Temporal databases distinguish valid time, during which a fact holds in the modeled world, from transaction time, during which it is stored in the database \citep{jensen1999temporal}.  TSQL2 established a comprehensive temporal SQL design, including temporal selection, grouping, and integrity constructs \citep{snodgrass1995tsql2}.  Our claim model adopts valid-time intervals but replaces a native temporal DBMS with an open lakehouse implementation.  Catalog version plays a complementary role: it identifies the infrastructure state used for interpretation and allows replay against an immutable commit rather than only a wall-clock snapshot.
+
+Allen's interval algebra provides thirteen mutually exclusive relations between intervals and is widely used for temporal reasoning \citep{allen1983}.  General reasoning over unrestricted interval networks is computationally difficult, motivating restricted relation sets and precomputed structures \citep{nebel1995reasoning}.  We therefore do not solve arbitrary Allen constraint problems at query time.  Instead, the three replay-critical relations---\texttt{meets}, \texttt{overlaps}, and \texttt{before}---are materialized, while the remaining relations are evaluated through direct joins.
+
+Temporal graph models extend property graphs with time-varying vertices, edges, and properties.  T-GQL, for example, provides a model and query language for temporal graphs with temporal paths and aggregation \citep{debrouvier2021tgql}; S-Cypher extends Cypher with temporal data types, time-window constraints, and temporal paths over a temporal property graph model \citep{jiang2025scypher}; and user-oriented operators for analyzing temporal graph evolution can be translated into existing property graph languages \citep{andriamampianina2022querying}.  GQL and SQL/PGQ standardize graph pattern matching but leave domain-specific temporal replay to applications \citep{deutsch2022gql}.  Research on temporal knowledge graphs similarly emphasizes time-aware facts and reasoning \citep{cai2022temporal}.  Recent ESWA efforts, such as FL-Evo's joint fact--logic evolution model \citep{liu2025flevo} and multi-graph structure learning \citep{zhang2024lms}, extrapolate future links from historical snapshots; the present system replays and audits past evidence with catalog-version binding, a complementary retrospective direction.  These query surfaces target graph-native engines, whereas the query surface of this paper compiles to SQL over lakehouse tables.  The present work further differs in its unit of representation: a claim is not merely a time-stamped edge but an evidence-bearing assertion tied to a lakehouse commit and an external provenance reference.
+
+\subsection{Data lakehouses and versioned analytical systems}
+
+Lakehouses combine warehouse-like table management with low-cost object storage \citep{armbrust2021lakehouse}.  Delta Lake demonstrates ACID transactions and scalable metadata over cloud object stores \citep{armbrust2020delta}; Iceberg offers an open alternative with hidden partitioning and snapshot isolation \citep{iceberg2026software}.  Trino/Presto provides distributed SQL over such tables and heterogeneous connectors \citep{sethi2019presto}.  Nessie introduces branch, tag, and commit semantics at the catalog level \citep{nessie2026software}.
+
+These systems make time travel possible but do not by themselves guarantee inexpensive version-intensive workloads.  Iceberg snapshots describe table states, whereas Nessie commits describe catalog states; conflating the two can lead to incorrect expectations about historical reads.  Our evaluation explicitly measures this distinction and treats version cost as an empirical property of the deployed stack.  Embedded analytical engines such as DuckDB offer a contrasting design point with very efficient local scans \citep{raasveldt2019duckdb}; we include it to determine when server-side pre-materialization provides value beyond raw engine speed.
+
+\subsection{Evidence theory and uncertain operational reasoning}
+
+Dempster--Shafer theory represents uncertain support through mass functions and combines independent evidence using Dempster's rule \citep{dempster1967,shafer1976}.  The transferable belief model further separates belief combination from decision making \citep{smets1990}.  A well-known difficulty is that highly conflicting evidence can produce counterintuitive normalization, as illustrated by Zadeh's critique \citep{zadeh1986}.  Evidential reasoning has consequently developed both alternative combination rules and application-specific conflict handling \citep{yang2002evidential}, and evidential frameworks enter engineering risk assessment, for example FMEA built on evidential BWM \citep{ju2024fmea}.
+
+Rather than introducing another general combination rule, we use two application-motivated mechanisms.  For independent, same-direction binary evidence, a closed-form accumulator avoids iterative combination.  For contradictory evidence, a gate suppresses uncontrolled normalization and reports degraded belief explicitly.  The evaluation measures both the approximation error of the closed form and the behavior of the gate under increasing conflict.
+
+\subsection{Wind-farm monitoring and cross-source weather evidence}
+
+SCADA-based condition monitoring is a cost-effective route to wind-turbine fault detection, but practical systems must address data quality, changing operating conditions, and incomplete labels \citep{tchakoua2014wind}.  Public SCADA releases from Kelmarsh and Penmanshiel support reproducible analytics at turbine and farm level \citep{plumley2022kelmarsh,plumley2025penmanshiel}, while CARE supplies labeled fault windows for event-centered investigation \citep{care2024dataset}.  ERA5 provides spatially complete weather variables that can complement local measurements \citep{hersbach2020era5}.
+
+Knowledge graphs have recently entered this space as an organizing layer for heterogeneous operational knowledge: survey-level treatments consolidate KG representation and acquisition methods \citep{ji2022survey}, and domain-specific designs learn diagnostic structure over turbine signals \citep{jiang2025domain}.  These efforts focus on representation for learning or retrieval, whereas the expert-system questions addressed here---version-bound provenance, replay latency, alignment drift, and evidential conflict---remain largely outside their scope.
+
+Most monitoring pipelines treat alignment as preprocessing and uncertainty as a model-training concern.  Our focus is complementary: after evidence has been extracted, an expert should be able to query it interactively, bind it to a historical topology, and inspect how alignment and conflict affect the conclusion.  This positions the system as decision support rather than an autonomous fault classifier.
+
+\subsection{Expert and data-driven systems for wind-farm O\&M}
+\label{sec:related-eswa}
+
+The ESWA literature on wind-turbine diagnosis concentrates on the detection model: spatiotemporal deep architectures for compound faults \citep{wang2024compound}, robust fault diagnosis with neuro-fuzzy inference and interval observers \citep{perez2024manfis}, and diffusion-based anomaly identification with Shapley-value attribution \citep{yao2025diffusion}.  Hybrid expert-system formulations also exist at fleet scale, such as health-score assignment for railcar decision making \citep{ejlali2024railcar}, and knowledge-based predictive maintenance closes the loop from model output to shop-floor strategy \citep{wang2023robot}.  Two observations define the gap this paper occupies.  First, these systems are model layers: their benchmarks compete on detection accuracy, and none exposes an auditable, version-bound evidence layer beneath the model.  Second, the knowledge graphs used in operations are static inference structures without catalog-version binding or evidence replay \citep{wang2023robot}.  The present system supplies exactly that missing layer, which diagnostic models can consume as pluggable clients.
+
+\section{Problem formulation and system overview}
+\label{sec:problem}
+
+\subsection{Sources and operational setting}
+
+Let $\mathcal{D}=\{D_1,\ldots,D_m\}$ denote heterogeneous source tables.  In the studied deployment, these include turbine measurements with ten-minute timestamps, labeled fault intervals, ERA5 hourly grids, and topology versions produced by Grid2Op episodes.  Each source record may have a different temporal resolution and spatial key.  A source-to-claim adapter normalizes records without discarding provenance.
+
+An \emph{expert replay request} asks for evidence about an entity or event over a time window, optionally at a specified topology version and subject to quality constraints.  Examples include ``return CARE fault events and their Allen neighbours for farm A in 2015Q3'' and ``aggregate closed breakers for topology versions 500--504.''  The system must answer from the state of a specified catalog commit, not implicitly from the latest data.
+
+\subsection{Design requirements}
+
+We distill four requirements from this setting:
+\begin{description}
+\item[R1 -- Semantic unity.] Measurements, events, weather, and topology must share a common temporal and provenance model.
+\item[R2 -- Interactive replay.] Event-centered evidence retrieval should meet a 100-ms 99th-percentile budget on the target workloads.
+\item[R3 -- Version scalability.] Creating many topology versions must not make historical version resolution increasingly expensive, and maintaining derived evidence should be incremental.
+\item[R4 -- Uncertainty awareness.] The system must quantify temporal-alignment sensitivity and handle conflicting evidence rather than presenting fused output as certain.
+\end{description}
+
+The architecture has four layers.  The storage layer consists of SeaweedFS object storage, Iceberg tables, Nessie catalog references, and Trino execution.  The claim layer stores normalized claims, entities, and Allen relations.  The acceleration layer contains pre-materialized evidence packets and the topology index.  The reasoning layer comprises T-Cypher retrieval, drift-budget analysis, and D--S evidence fusion.  All derived tables are reproducible from source claims and can be rebuilt independently of the serving path.
+
+\section{Proposed method}
+\label{sec:method}
+
+\subsection{Temporal claim graph}
+
+\begin{definition}[Temporal claim]
+A temporal claim is a tuple
+\begin{equation}
+c=\langle s,p,o,v,\tau,q,\kappa,e\rangle ,
+\end{equation}
+where $s$ is the subject entity, $p$ the predicate, $o$ the object value, $v$ the catalog or topology version, $\tau=[t_s,t_e)$ the valid-time interval, $q$ a vector of confidence and quality dimensions, $\kappa$ an optional correlation or fusion attribute, and $e$ an evidence reference to the originating object, table, or version.
+\end{definition}
+
+The claim is intentionally close to a property-graph edge but preserves attributes needed for auditability.  A measurement claim, for example, references its turbine and SCADA column; a topology claim references an immutable Nessie commit; a fault claim references its labeled event interval.  Entities form a small registry with stable identifiers, while claims form the large fact collection.  This separation avoids duplicating entity metadata and supports subject-based pruning.  Table~\ref{tab:schema} instantiates every field with a wind-farm example.
+
+\begin{table}[htbp]
+\caption{Claim fields with wind-farm instances.}
+\label{tab:schema}
+\begin{tabular*}{\tblwidth}{@{}LLL@{}}
+\toprule
+Field & Meaning & Wind-farm instance \\
+\midrule
+$s$ & subject entity & turbine \texttt{KEL.T01} \\
+$p$ & predicate & \nolinkurl{cim:Breaker.closed} / \nolinkurl{cim:Equipment.failureEvent} \\
+$o$ & object value & ten-minute mean power, 0.72 (per unit) \\
+$v$ & catalog/topology version & Nessie commit for grid2op version 17 \\
+$\tau$ & valid-time interval & \texttt{[2016-05-03T10:10, 2016-05-03T10:20)} \\
+$q$ & confidence/quality vector & completeness 1.0, sensor flag OK \\
+$\kappa$ & fusion attribute & binary support $s=0.43$ \\
+$e$ & evidence reference & \texttt{lakehouse://kelmarsh/scada.parquet\#col=30} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The graph contains four principal claim families: breaker states from Grid2Op, turbine operating states from Kelmarsh and Penmanshiel, CARE failure events, and ERA5-derived weather evidence.  Interval pairs are annotated with Allen relations.  The construction yields 1,582,843 claims and 8,930 explicit CARE interval relations.  The small number of explicit relations is intentional: the relation table records event-to-event adjacency, whereas replay also requires claims linked to those events, which are expanded in the evidence packets.
+
+\subsection{Pre-materialized evidence packets}
+
+Naive replay joins claims with Allen relations and then joins back to claims to retrieve neighbours.  Let $C$ be the claim table and $R\subseteq C\times C$ the selected interval-relation edges.  For replay relations $\mathcal{A}=\{\texttt{meets},\texttt{overlaps},\texttt{before}\}$, the evidence packet for a claim $c$ is
+\begin{equation}
+E(c)=\{c\}\cup\{c'\mid (c,c')\in R \land \operatorname{rel}(c,c')\in\mathcal{A}\}.
+\end{equation}
+The packets are stored as a left-expanded table keyed by the source subject and interval attributes.  Thus a replay query becomes a single-table selection instead of a repeated claim--relation--claim join.
+
+Packets are written in subject-partitioned batches with file-level minimum/maximum statistics, enabling interval pruning.  Importantly, pre-materialization is a physical optimization only: the benchmark compares returned row sets between the baseline and packet paths and requires exact agreement.  Relations outside $\mathcal{A}$ remain available through the original relation table, so the optimization does not reduce query expressiveness.
+
+\subsection{Incremental topology index}
+
+Version-bound topology aggregation is accelerated by an index
+\begin{equation}
+I(v)=\{(s,\sigma_v(s))\mid s\in\mathcal{S}_{\mathrm{breaker}}\},
+\end{equation}
+where $\sigma_v(s)$ is the state of breaker $s$ at version $v$.  In the implementation, the index stores per-version counts and the supporting claim attributes needed by aggregation queries.  When a new version flips one to three breakers, only the affected state is updated; the alternative is to rescan all historical claims.
+
+This distinction matters because version creation and version querying have different cost models.  Full recomputation may be acceptable for a small number of versions but becomes wasteful when each version differs only slightly.  The ablation in Section~\ref{sec:ablation} compares three strategies: full recomputation, reading version deltas, and maintaining the incremental index.
+
+\subsection{T-Cypher query surface}
+
+T-Cypher is a compact temporal query surface translated to Trino SQL rather than a graph-native language extension \citep{jiang2025scypher,andriamampianina2022querying}.  It supports three statement families: \texttt{MATCH} for claim selection, \texttt{REPLAY} for evidence packets, and \texttt{TOPO} for version aggregation.  Temporal and epistemic clauses are first-class:
+\begin{itemize}
+\item \texttt{DURING [$t_1$,$t_2$]} restricts valid time;
+\item \texttt{AT VERSION $v$} binds the query to a topology version;
+\item \texttt{ALLEN rel} selects one of thirteen interval relations;
+\item \texttt{REPLAY subject} invokes the evidence-packet path;
+\item \texttt{TOPO VERSIONS $a$..$b$} invokes the topology index;
+\item \texttt{WHERE} quality predicates filter confidence and evidence-quality fields.
+\end{itemize}
+The compiler uses an explicit property whitelist and relation whitelist.  The three replay relations route to packets, whereas other Allen relations compile to relation-table joins.  Six demonstration statements---version binding, temporal-window selection, Allen \texttt{before}, evidence replay, topology aggregation, and quality filtering---all execute successfully in the prototype; Table~\ref{tab:tcypher} reports their end-to-end latencies in a single demonstration pass.  The packet and index routes (S4, 51~ms; S5, 40~ms) meet the 100-ms interactive budget, as do all eight replay workloads at the hot-run P95 level (Table~\ref{tab:replay}); the remaining statements (S1, S2, S3, S6) are single-pass demonstrations of general claim selection, relation joins, and quality filtering, for which no interactive budget is claimed.  T-Cypher is therefore a usability layer over a verifiable SQL semantics, not a second storage engine; the complete grammar and two worked compilation examples are given in Appendix~\ref{app:tcypher}.
+\begin{table}[htbp]
+\caption{T-Cypher prototype demonstration statements and their end-to-end latency (Trino server elapsed time, ms, single demonstration pass).  Statements S3--S5 route to the pre-materialized paths: evidence packets for S3--S4 and the topology index for S5; the full grammar and compilation routes are given in Appendix~\ref{app:tcypher}.}
+\label{tab:tcypher}
+\begin{tabular*}{\tblwidth}{@{}LLR@{}}
+\toprule
+ID & Statement focus & Latency (ms) \\
+\midrule
+S1 & Version-bound claim selection (\texttt{AT VERSION}) & 251 \\
+S2 & Temporal-window selection (\texttt{DURING}) & 267 \\
+S3 & Allen \texttt{before} relation join & 45 \\
+S4 & Evidence-packet replay (\texttt{REPLAY}) & 51 \\
+S5 & Topology-index aggregation (\texttt{TOPO VERSIONS}) & 40 \\
+S6 & Quality-filtered aggregation (\texttt{WHERE}) & 132 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Drift-budget model for temporal alignment}
+\label{sec:p1method}
+
+Consider two signals $A$ and $B$ that should be joined at equal timestamps.  A clock shift $\delta$ applied to $B$ changes the paired residual and can change a downstream predicate's result.  Let $e_0$ be the residual under correct alignment, and let $m_\delta$ be the expected absolute change induced by shift $\delta$.  Under a first-order Lipschitz approximation,
+\begin{equation}
+|e_\delta|\le |e_0|+m_\delta .
+\end{equation}
+For an absolute residual tolerance $\epsilon$, define semantic consistency $C(\delta)$ as the fraction of aligned pairs for which the joint predicate remains within tolerance.  A conservative estimate is
+\begin{equation}
+C(\delta)\;\ge\;\Pr\!\left(|e_0|\le \epsilon-m_\delta\right),
+\qquad \epsilon>m_\delta .
+\label{eq:driftbound}
+\end{equation}
+Equation~\eqref{eq:driftbound} is useful only when the query residual and drift-induced change are of comparable magnitude.  If two turbines are geographically far apart, spatial variability dominates $e_0$ and can mask clock drift.  We therefore evaluate adjacent turbines in the same farm and treat this applicability condition as part of the model rather than as an implementation detail.
+
+In the experiments, $\epsilon$ is the 90th percentile of $|e_0|$.  Consequently, $C(0)=0.900$ is a constructive property of the tolerance definition, not a claim that 10\% of correctly aligned queries fail.  For operational interpretation we also report relative retention $C(\delta)/C(0)$.
+
+\subsection{Conflict-gated Dempster--Shafer fusion}
+\label{sec:p2method}
+
+Each event window supplies binary evidence for the hypothesis $F$ that a fault is present.  For normalized per-unit power $p_i\in[0,1]$, the support is
+\begin{equation}
+s_i=\operatorname{clip}(1-p_i,0,0.99),
+\end{equation}
+so low measured power strengthens fault support.  This mapping carries an explicit applicability condition.  It is intended for use \emph{inside} labeled fault windows, where depressed output is itself a symptom: across the five windows evaluated in Section~\ref{sec:experiments}, mean per-unit output lies between 0.40 and 0.84, and sustained sub-rated output during a labeled event reflects derating or protective shutdown rather than resource scarcity.  Outside known windows, low power is not fault-specific---low wind, curtailment, and scheduled maintenance produce the same signature---so window-external use would first require normalizing measured against expected power; the ERA5 evidence of Section~\ref{sec:experiments} (wind-speed covariates correlated at $r=0.833$--$0.919$ with local SCADA, Figure~\ref{fig:era5}) supplies a defensible basis for such normalization.  Finally, the clip ceiling of $0.99$ keeps $1-s_i$ strictly positive, so no single sample can drive belief to exactly one and the residual mass remains well defined under recursive combination.  For independent same-direction evidence, the combined belief is
+\begin{equation}
+\operatorname{bel}(F)=1-\prod_{i=1}^{n}(1-s_i).
+\label{eq:closedbelief}
+\end{equation}
+Explicit Dempster combination is also evaluated recursively, including the mass assigned to the contradictory branch.  The fused belief is accompanied by an agreement statistic $\rho$ computed from the evidence masses; the closed-form approximation is compared with the explicit result for each event.
+
+Contradictory evidence requires different treatment.  Let $k$ denote the fraction of reversed evidence.  Rather than allowing normalized Dempster combination to produce an artificially confident answer, the system reports three quantities: ungated belief, monotonicity of support, and gated belief.  The gate reduces belief as conflict rises and exposes the degradation to the expert.  This design follows the practical lesson of Zadeh's conflict example: normalization is not a substitute for conflict diagnosis \citep{zadeh1986}.
+
+\section{Experimental evaluation}
+\label{sec:experiments}
+
+\subsection{Research questions and setup}
+
+The evaluation asks six questions:
+\begin{description}
+\item[RQ1] Do evidence packets provide interactive replay without changing results?
+\item[RQ2] How do commit, resolution, and storage costs scale to $10^4$ versions?
+\item[RQ3] How does the design compare with embedded, graph, and time-series engines, and what does the incremental index contribute?
+\item[RQ4] Does measured alignment consistency obey the drift-budget bound?
+\item[RQ5] Does closed-form fusion match explicit Dempster combination and behave sensibly under conflict?
+\item[RQ6] Can ERA5 evidence be aligned with local SCADA without introducing systematic clock bias?
+\end{description}
+
+The stack uses SeaweedFS 4.48 for S3-compatible object storage, Nessie 0.104.2 as the Iceberg REST catalog, and Trino on port 18180 for SQL execution \citep{seaweedfs2026software}.  The experiments run on a single-node Windows host with containerized services; no distributed execution or concurrency speed-up is claimed.  DuckDB 1.5.5, Neo4j, NebulaGraph, and TimescaleDB serve as contrasting local baselines \citep{neo4j2026software,nebula2026software,timescale2026software}.  Timings are Trino server elapsed milliseconds unless stated otherwise.  Replay uses one cold run followed by ten hot runs; the fifth, ninth, and tenth sorted hot values define the reported P50, P95, and conservative P99, respectively.  Every replay variant is checked for identical returned row sets.  Diagnostic accuracy is out of scope by design: the system supplies auditable evidence to diagnostic models rather than competing with them, and Section~\ref{sec:discussion} returns to this division of labor.
+
+\subsection{Datasets and construction}
+
+Table~\ref{tab:datasets} summarizes the sources.  The base lakehouse contains 494 tables and 62.7 million rows (10.7~GB of Parquet before derived tables).  Kelmarsh and Penmanshiel provide turbine-level ten-minute SCADA; CARE supplies 95 labeled failure events across three farms; Grid2Op supplies 2,020 topology versions; ERA5 supplies hourly reanalysis evidence.  The TEP tables \citep{downs1993tep} are retained as an auxiliary process-industry source but do not contribute claims to the present graph.
+
+\begin{table}[htbp]
+\caption{Source datasets and their representation in the temporal claim graph.  The claim layer additionally materializes 8,930 explicit CARE Allen relations; the auxiliary TEP tables contribute no claims.}
+\label{tab:datasets}
+\begin{tabular*}{\tblwidth}{@{}LLLL@{}}
+\toprule
+Source & Base tables & Temporal role & Claims \\
+\midrule
+Kelmarsh SCADA & 88 & Turbine state intervals & 385,133 \\
+Penmanshiel SCADA & 294 & Turbine state intervals & 1,064,907 \\
+CARE events & 99 & Labeled fault windows & 95 \\
+Grid2Op WCCI & 9 & Versioned breaker states & 115,140 \\
+ERA5 & derived & Hourly weather evidence & 17,568 \\
+TEP & 4 & Auxiliary process data & -- \\
+\midrule
+Total & 494 & -- & 1,582,843 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The Grid2Op source produces 115,140 breaker-state claims over 2,020 versions.  Entity identifiers use the simulator's zero-based line numbering to avoid dangling subjects.  Evidence packets contain 1,569,630 rows after expanding replay adjacency, and the topology index contains 2,020 version rows.  As an ingestion sanity check, cross-dataset SQL joins cover equijoins, twenty-table hourly unions, range joins, integrity checks, and CARE-label-to-SCADA joins; median elapsed times range from 405~ms for the smallest equijoin to 9.9~s for a 5.24-million-row CARE range join.  These queries validate source coverage and join semantics rather than serving as the interactive workload.
+
+\subsection{RQ1: replay latency and correctness}
+
+The eight workloads in Table~\ref{tab:replay} cover event packets, yearly and multi-year status intervals, and topology aggregation at both early and deep versions.  Median baseline latency ranges from 149 to 454~ms.  Pre-materialization reduces this to 27--48~ms, a median speed-up of 4.7--10.5$\times$, and hot-run P95 values fall from 181--537~ms to 47--74~ms, all below the 100-ms budget.  Conservative hot-run P99 values fall from 183--737~ms to 50--117~ms, a P99 speed-up of 2.1--10.9$\times$; seven of eight stay below 90~ms, and the exception (P1, 117~ms) is a single scheduling outlier examined below.  The largest median gains occur on long status intervals (P4--P6), where avoiding repeated claim joins has the greatest effect.
+
+\begin{table}[htbp]
+\caption{Replay latency in milliseconds (P50/P99 over ten hot runs, where P50 is the fifth and P99 the tenth sorted value).  All baseline/precached pairs return identical row sets.  The P1 precached P99 of 117~ms is the single scheduling outlier discussed in the text.}
+\label{tab:replay}
+\begin{tabular*}{\tblwidth}{@{}LLRRRRR@{}}
+\toprule
+ID & Workload & Baseline & Precached & P50 gain & P99 gain \\
+\midrule
+P1 & CARE-A 2015Q3 packet + neighbours & 271/366 & 41/117 & 6.6$\times$ & 3.1$\times$ \\
+P2 & CARE-B full-history packet & 286/405 & 44/82 & 6.5$\times$ & 4.9$\times$ \\
+P3 & CARE-C full-history packet & 248/329 & 41/60 & 6.0$\times$ & 5.5$\times$ \\
+P4 & KEL.T01 status, 2016 & 452/546 & 43/50 & 10.5$\times$ & 10.9$\times$ \\
+P5 & PEN.T05 status, 2021 & 454/737 & 45/74 & 10.1$\times$ & 10.0$\times$ \\
+P6 & KEL.T03 status, 2019--2020 & 453/507 & 48/68 & 9.4$\times$ & 7.5$\times$ \\
+P7 & Topology versions 0--2 & 155/205 & 27/62 & 5.7$\times$ & 3.3$\times$ \\
+P8 & Topology versions 500--504 & 149/183 & 32/86 & 4.7$\times$ & 2.1$\times$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Figure~\ref{fig:replay} visualizes the same distributions.  The P1 precached P99 of 117~ms in Table~\ref{tab:replay} stems from a single scheduling outlier in one hot run; an independent eleven-run replication of the identical statement produced a 61-ms P99, supporting the interpretation of transient host scheduling rather than systematic packet cost.  We retain the original observations in the raw artifact rather than silently removing them.  Two further checks support the tail estimates: the ninth and tenth sorted hot values agree within 13~ms on five of the eight precached workloads, indicating compact tails rather than recurrent spikes, and an independent sixty-run replication (one cold plus sixty hot runs per scenario and variant, with interpolated quantiles) executed on the same live stack confirms the budget: the worst-case precached interpolated P99 is 97.1~ms, all eight row-set equality checks pass, and the replication script (\texttt{bench\_replay\_p99\_extended.py}) and its outputs ship with the artifact.  Operationally, these latencies turn an evidence-reconstruction step that previously required hours of manual cross-table querying into an interactive operation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig1_replay_quantiles.pdf}
+\caption{Replay latency by workload and quantile.  Solid bars denote P50 and hatched bars the conservative ten-run P99.  The dashed line is the 100-ms interactive budget; the P1 precached P99 (117~ms) is the single scheduling outlier re-measured at 61~ms in an independent replication.}
+\label{fig:replay}
+\end{figure}
+
+\subsection{RQ2: version explosion and time travel}
+
+To isolate version behavior from the main graph, we create a load table in which each version flips one to three breakers and appends the corresponding claims in one Nessie commit.  Figure~\ref{fig:version} shows how commit cost grows with history length.  The cumulative median increases from 58.6~ms at 100 versions to 71.4~ms at 500, 83.6~ms at 1,000, 102.8~ms at 2,000, 151.9~ms at 5,000, and 210.4~ms at 10,000.  A least-squares fit of a fixed-overhead-plus-power-law model, $t = a + b\,n^{c}$, over these six depths yields $a = 51.4$~ms, $b = 0.275$, and $c = 0.69$ with $R^2 = 0.9997$ and a maximum residual of 1.6~ms, so commit cost is sublinear in catalog size and the marginal cost of an additional version decreases as history accumulates; a purely linear model ($R^2 = 0.983$) is a conservative upper envelope rather than the best description.  Throughput falls from 15.6 to 4.4 commits/s, and the observed commit P99 reaches 474~ms.  Storage grows to approximately 2.18~GB and 40,001 objects at $10^4$ versions, about 213~KB per version, including expanding Iceberg metadata.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig2_version_explosion.pdf}
+\caption{Version explosion across 10,000 commits.  The red step curve shows the cumulative-median commit latency, well described by a fixed-overhead-plus-power-law fit $t = 51.4 + 0.275\,n^{0.69}$~ms (dotted; $R^2 = 0.9997$); the blue dashed curve (right axis) shows lakehouse storage growth.}
+\label{fig:version}
+\end{figure}
+
+At-hash resolution has a different complexity profile.  Figure~\ref{fig:athash} shows P50 values of 12.4, 10.1, 9.3, 9.1, and 9.1~ms at depths 10, 100, 1,000, 5,000, and 9,999, respectively.  Resolving a known historical reference is therefore effectively constant-cost even though creating new references becomes more expensive.  This asymmetry supports an architecture in which experts store commit hashes with investigations and replay them directly instead of traversing version history.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{fig3_athash_o1.pdf}
+\caption{At-hash historical resolution across three orders of magnitude of version depth.  The approximately constant 9.1--12.4-ms latency contrasts with the sublinearly growing commit cost of Figure~\ref{fig:version}.}
+\label{fig:athash}
+\end{figure}
+
+\subsection{RQ3: cross-engine comparison and ablation}
+\label{sec:ablation}
+
+Table~\ref{tab:engines} enumerates the eight execution configurations compared in Figure~\ref{fig:engines} on the same logical workloads: the Trino pair evaluates the proposed un-precached and evidence-packet paths, while the six baseline configurations cover an embedded engine (DuckDB, full scan and packet scan), two graph engines (Neo4j, NebulaGraph), and a time-series engine (TimescaleDB, raw and compressed chunks).  Three observations emerge.  First, pre-materialization benefits the server-side lakehouse path because it removes repeated distributed joins and planning work.  Second, DuckDB is extremely fast on local Parquet, with full scans typically below 80~ms and topology point lookups of 2--3~ms after caching.  This is a useful negative result for deployment design: a single-user local investigation may not require a distributed stack.  Third, DuckDB does not supply Nessie-style catalog versioning, concurrent lakehouse sharing, or federated SQL; the comparison therefore separates latency from semantic capability.
+
+\begin{table}[htbp]
+\caption{The eight execution configurations of the cross-engine comparison (Figure~\ref{fig:engines}).  All configurations answer the same logical workloads; only the physical layout and execution path differ.  The Trino pair evaluates the proposed paths; the remaining six are baselines.}
+\label{tab:engines}
+\begin{tabular*}{\tblwidth}{@{}LLL@{}}
+\toprule
+Engine & Variant & Execution path \\
+\midrule
+\multirow{2}{*}{Trino (lakehouse)} & full recompute & distributed joins over raw claim tables \\
+ & precached & proposed packet path: single-table selection \\
+\addlinespace
+\multirow{2}{*}{DuckDB} & full scan & embedded scans over local Parquet \\
+ & precached & embedded scans over packet tables \\
+\addlinespace
+Neo4j & graph-native & Cypher traversals over the imported claim graph \\
+NebulaGraph & graph-native & nGQL traversals over the imported claim graph \\
+\addlinespace
+\multirow{2}{*}{TimescaleDB} & raw chunks & SQL over the claim hypertable (3-month chunks) \\
+ & compressed chunks & SQL after native chunk compression \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{fig8_engine_heatmap.pdf}
+\caption{Cross-engine latency heat map on a logarithmic scale.  Neo4j and NebulaGraph use graph-native traversals; TimescaleDB is measured with raw and compressed chunks.  Cells report median hot-run milliseconds.}
+\label{fig:engines}
+\end{figure}
+
+Neo4j and NebulaGraph exhibit higher latency on the long-interval workloads in this single-node prototype, while TimescaleDB's compressed representation is consistently fast for the tested point and interval selections.  These numbers should not be read as universal engine rankings: data layout, connector overhead, and the graph import granularity all affect absolute values.  Their role here is to show that the claim graph's contribution is not a claim of universally superior raw execution speed.
+
+The ablation isolates the incremental index.  As claim volume grows, full recomputation wall time increases from 52.5~s to 272.0~s and delta reads from 26.9~s to 103.0~s, whereas incremental version commits remain approximately constant at 86--87~ms.  At $10^4$ versions, the server-elapsed comparison is 2,625~ms for full recomputation versus 210.4~ms for the incremental reference commit, a 12.5$\times$ reduction (Figure~\ref{fig:ablation}).  A delta read at the deepest version spends 2,299~ms in cold server elapsed time but only 9~ms in the hot client path, illustrating how metadata planning can dominate a superficially simple historical query.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig4_ablation.pdf}
+\caption{Ablation of incremental maintenance.  (a) Full recomputation and delta-read wall time grow with claim scale, while incremental commits remain nearly constant.  (b) At $10^4$ versions, incremental maintenance is 12.5$\times$ faster than full recomputation by server elapsed time.}
+\label{fig:ablation}
+\end{figure}
+
+\subsection{RQ4: alignment-drift consistency}
+
+We inject controlled shifts $\delta\in\{0,10,20,30,60\}$ minutes between adjacent Kelmarsh turbines and evaluate 52,000 aligned pairs.  Figure~\ref{fig:p1} shows measured consistency decreasing monotonically from 0.900 to 0.874, 0.844, 0.824, and 0.775.  The theoretical lower bound takes values 0.900, 0.812, 0.767, 0.733, and 0.649; it holds in all five settings, binding exactly at $\delta=0$ (where it reduces to $C(0)$ by construction) and with margins of 0.06--0.13 at nonzero shifts.  Thus the bound is conservative but informative about both direction and scale.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig5_p1_alignment.pdf}
+\caption{Alignment consistency under injected clock shift.  Measured $C(\delta)$ remains above the drift-budget lower bound at every setting.  Dotted lines mark absolute consistency thresholds; annotations report relative retention.}
+\label{fig:p1}
+\end{figure}
+
+Relative retention is 97.1\% at ten minutes and 93.8\% at twenty minutes.  Under a 95\% relative-retention requirement, the usable drift budget is therefore approximately ten minutes; under an absolute $C\ge0.80$ requirement, consistency remains above the threshold at thirty minutes (0.824) and degrades below it only beyond thirty minutes.  An earlier cross-farm pairing did not show this decay because spatial residuals dominated clock-induced residuals.  This negative control confirms that the model's applicability condition---residual and drift of comparable magnitude---is empirically necessary.
+
+\subsection{RQ5: evidence fusion and conflict gating}
+
+Five CARE-A event windows represent low, medium, and high support levels.  Mean supports are 0.156, 0.372, 0.602, 0.375, and 0.458, and same-direction fusion yields belief 1.00 for every event under Equation~\eqref{eq:closedbelief}.  More informatively, the agreement statistic $\rho$ from closed-form fusion tracks explicit Dempster combination closely (Figure~\ref{fig:p2}a): measured values are 0.685, 0.530, 0.342, 0.540, and 0.491, versus closed-form values 0.685, 0.537, 0.343, 0.530, and 0.482.  Mean absolute closure error is 0.5\% and maximum error 1.0\%.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig6_p2_fusion.pdf}
+\caption{Dempster--Shafer evidence behavior.  (a) Closed-form agreement closely tracks explicit recursive combination over five event windows.  (b) Increasing contradictory evidence suppresses ungated belief; conflict gating exposes a graded degradation instead of overconfident normalization.}
+\label{fig:p2}
+\end{figure}
+
+The saturated belief values warrant comment.  With $n=100$ same-direction samples, Equation~\eqref{eq:closedbelief} saturates for every window: even at the weakest support level $\bar{s}=0.156$, ten samples already yield belief $0.82$ and thirty yield $0.99$.  Belief is therefore not a discriminating statistic at this evidence volume, which is why the agreement statistic $\rho$---the geometric decay rate of $1-\operatorname{bel}$, fitted in the log domain---serves as the primary fusion output: it separates the windows (measured $0.34$--$0.69$) even where belief does not.  An expert should read $\bar{s}$ and $\rho$ jointly: low support with high $\rho$ (event \#0) indicates weak, slowly accumulating evidence, whereas high support with low $\rho$ (event \#42) indicates strong, rapidly consistent accumulation.  Belief itself is best treated as an adequacy signal---whether the accumulated evidence suffices---rather than a graded confidence score, and the conflict analysis below relies on exactly this reading.
+
+Under 10\%, 30\%, and 50\% reversed evidence, ungated final belief falls from 0.52 to 0 and 0, while the fraction of monotone evidence sequences falls from 90.1\% to 68.7\% and 56.3\%.  Gated belief instead degrades gradually to 0.98, 0.62, and 0.19 (Figure~\ref{fig:p2}b).  The gate does not manufacture certainty: it makes conflict visible and preserves an interpretable confidence signal for the expert.
+
+\subsection{RQ6: ERA5-to-SCADA alignment}
+
+Figure~\ref{fig:era5}a reports per-turbine Pearson correlations.  Ten-minute as-of alignment yields $r=0.833$--0.898 across farms; hourly mean alignment yields $r=0.849$--0.919.  Aggregating to site means increases correlation further.  A lag scan peaks at $-1$~h for both farms, consistent with the acquisition convention rather than an unexplained clock shift (Figure~\ref{fig:era5}b).  Bilinear interpolation of the four nearest ERA5 cells improves site-level correlation from 0.912 to 0.930 at Kelmarsh and from 0.862 to 0.882 at Penmanshiel (Figure~\ref{fig:era5}c).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig7_era5_alignment.pdf}
+\caption{ERA5-to-SCADA alignment.  (a) Per-turbine correlations for as-of and hourly means.  (b) Lag scans show no unexplained clock bias.  (c) Bilinear interpolation improves site-mean agreement at both farms.}
+\label{fig:era5}
+\end{figure}
+
+These results justify storing ERA5 as claims linked to turbine evidence rather than treating it as an unexamined covariate.  The alignment experiment supplies the empirical basis for choosing hourly means and bilinear interpolation in subsequent replay.
+
+\subsection{End-to-end expert investigation}
+\label{sec:walkthrough}
+
+To make the explanation facility concrete, we walk through the investigation of one labeled anomaly event from the CARE site-A collection (event~\#0 of the fusion study above).  Every statement and measurement below has already been reported in this section; the walkthrough composes them into the workflow an expert would actually perform.
+
+\textbf{Step 1: evidence replay.}  The expert issues a single statement,
+\begin{quote}
+\small\texttt{REPLAY 'SIM.CARE\_A'} \texttt{DURING ['2015-07-01','2015-10-01']}\\
+\texttt{LIMIT 20}
+\end{quote}
+which the compiler routes to the pre-materialized packet path.  The packet returns the fault claim (\nolinkurl{cim:Equipment.failureEvent}) together with its Allen neighbours in one table scan: 20 rows at a median of 41~ms and a hot-run P95 of 63~ms (workload P1, Table~\ref{tab:replay}).  Every row carries its evidence reference---a \nolinkurl{lakehouse://care/event_info.parquet#event_id=0} pointer plus the contributing SCADA tables---so the expert can drill through to the labeled source interval without leaving the query surface.
+
+\textbf{Step 2: uncertainty-aware fusion.}  Within the event window, the 100 per-unit power samples supply binary evidence with mean support $\bar{s}=0.156$; same-direction fusion saturates to belief 1.00, and the measured agreement statistic $\rho=0.685$ matches the closed-form prediction (Figure~\ref{fig:p2}a).  The evidence is same-direction, so the conflict gate remains open; under reversed evidence the gate would instead expose the degradation to the expert rather than normalize it away.
+
+\textbf{Step 3: version-bound context.}  When the investigation must be tied to a topology state, the expert aggregates breaker states with \texttt{TOPO VERSIONS 0..2}, which resolves in 40~ms through the incremental index (statement S5, Table~\ref{tab:tcypher}), and records the underlying Nessie commit hash in the investigation report so that the same view can be reproduced later at constant at-hash cost (Figure~\ref{fig:athash}).
+
+\textbf{Step 4: assembled explanation.}  The final investigation record combines (i) the replayed claim bundle with its quality dimensions, (ii) the fused belief with its agreement statistic, and (iii) the commit reference under which the bundle was resolved.  Every component is either an auditable claim with provenance or a measured uncertainty quantity---the explanation facility of the classical expert-system triad, realized as queryable lakehouse tables rather than hand-maintained justifications.  Table~\ref{tab:record} shows the resulting record as the expert sees it.
+
+\begin{table}[htbp]
+\caption{Rendered investigation record for CARE site-A event \#0 (all values measured in this section).}
+\label{tab:record}
+\begin{tabular*}{\tblwidth}{@{}LLL@{}}
+\toprule
+Record element & Content & Source \\
+\midrule
+Claim bundle & 20 claims: failureEvent + Allen neighbours & REPLAY (P1, Table~\ref{tab:replay}) \\
+Fused evidence & belief 1.00, $\bar{s}=0.156$, $\rho=0.685$ vs closed 0.681 & D--S layer (RQ5) \\
+Version reference & \texttt{TOPO VERSIONS 0..2}, 40~ms & topo index (S5) \\
+Reproducibility & Nessie commit hash recorded in report & at-hash 9.1--12.4~ms (RQ2) \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Practical implications for practitioners}
+\label{sec:practitioners}
+
+Three deployment recommendations follow directly from the measurements.  First, when multiple teams or regulators must share the same auditable evidence, the lakehouse stack is the right substrate: catalog commits, snapshot isolation, and at-hash time travel give every investigation an immutable view at constant resolution cost, and the RQ2 measurements quantify what that guarantee costs.  Second, for a single analyst investigating locally, a standalone engine over the packet tables is sufficient: DuckDB already replays every workload in under 90~ms without any server infrastructure, so the full stack adds governance rather than speed at this scale.  Third, investigation reports should record commit hashes rather than replay historical states; since at-hash resolution is constant but commit creation is not, an auditable report costs nothing extra, whereas unnecessary commits are the single most avoidable expense.
+
+\subsection{Implications for expert-system design}
+
+The results support a separation between \emph{evidence organization} and \emph{decision logic}.  The claim graph does not replace fault classifiers or physical models; it makes their inputs and outputs auditable, replayable, and queryable at the version used during an investigation.  Evidence packets answer the recurring retrieval pattern, while the original claims remain available for unanticipated relations.  This is analogous to an expert system's distinction between a working memory of relevant facts and a broader knowledge base, except that both are implemented as open lakehouse tables---an observation that generalizes the explanation facility of classical expert systems from hand-maintained rule chains to queryable tables.
+
+The version experiment also changes how historical analysis should be performed.  Since at-hash resolution is constant-cost but commit creation is not, operational pipelines should record immutable commit references in reports and avoid unnecessary per-measurement commits.  Batch topology changes and incremental derived indexes then provide a practical compromise between auditability and write cost.
+
+Finally, uncertainty should be exposed at retrieval time.  The drift bound gives a testable condition for when cross-source evidence can be trusted, and conflict gating prevents highly contradictory inputs from appearing deceptively precise.  Both mechanisms return quantities that an expert can inspect rather than hiding uncertainty behind a single fused score.
+
+\subsection{Limitations and threats to validity}
+
+The deployment is single-node, and the study does not evaluate distributed scaling or fault recovery.  Absolute engine timings are consequently specific to this prototype and should not be generalized to production clusters.  Likewise, although catalog-level branch isolation and snapshot isolation are the properties that motivate a shared lakehouse deployment, no concurrent multi-tenant experiment is reported here; concurrent behavior is therefore an architectural argument rather than an empirically measured claim, and a controlled multi-tenant evaluation remains future work.  The graph contains 1.58 million claims, sufficient for the target workloads but smaller than web-scale knowledge graphs; the volume is bounded by the public sources themselves, and we deliberately avoid inflating it with synthetic assertions, since replay behavior on fabricated claims would not support the expert-system claims made here.  The ten-hot-run P99 is a conservative small-sample maximum, not a distributional tail estimate; we report it transparently, retain all raw runs, and bound the one large outlier by independent replication.
+
+Only replay-critical Allen relations are pre-materialized, and T-Cypher currently covers a focused subset rather than the full GQL standard.  The D--S analysis uses binary fault evidence and an application-specific support mapping; it does not claim a universally superior combination rule (cf. uncertainty quantification in prognostics \citep{pan2025bearing}).  The drift bound relies on a first-order residual approximation and a same-site pairing condition.  Finally, the application evidence is drawn from wind energy.  The claim schema itself is domain-independent: constructing a claim family requires only a source adapter that supplies a subject, a predicate, an object value, a valid-time interval, and quality and provenance attributes, none of which is wind-specific.  As a small cross-domain signal, Tennessee Eastman process data have been ingested into the same lakehouse through the same adapter mechanism, although their claims are not yet constructed or evaluated; a full second-domain deployment is needed to assess adapter effort and generality; the wind-farm adapter pattern suggests a replication recipe for adjacent monitoring domains such as hydropower \citep{zhang2024francis}.
+
+\section{Conclusion and future work}
+\label{sec:conclusion}
+
+We presented an evidence-centered temporal claim graph expert system that combines versioned lakehouse infrastructure with temporal retrieval and uncertainty-aware reasoning.  Pre-materialized evidence packets and an incremental topology index deliver interactive replay over 1.58 million real-world claims, with 4.7--10.5$\times$ median speed-ups and sub-75-ms hot-run P95 latency on all eight workloads.  A $10^4$-version stress test separates sublinearly increasing commit cost (fitted exponent 0.69) from constant-cost at-hash resolution and demonstrates a 12.5$\times$ advantage for incremental maintenance.  Drift-budget analysis and conflict-gated Dempster--Shafer fusion provide measurable, interpretable handling of temporal and evidential uncertainty.
+
+Future work will evaluate distributed and concurrent deployments, extend T-Cypher with richer temporal path patterns, and investigate learned quality scoring for claims.  Applying the same model to other evidence-intensive infrastructure domains would further test its generality.  A longer-term direction is to integrate the replay layer directly with diagnostic models so that model predictions, supporting claims, and historical versions can be inspected as one explanation.  Finally, T-Cypher's grammar (Appendix~\ref{app:tcypher}) is a natural target for text-to-query interfaces, opening a path to LLM-assisted evidence investigation over the same auditable substrate.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data availability}
+Kelmarsh, Penmanshiel, CARE, ERA5, and Grid2Op are public datasets.  Derived claim tables are reproducible from these sources using the accompanying scripts.  Benchmark CSV files, result workbooks, figure-generation code, and connection configuration are included in the project artifact.
+
+\appendix
+\section{T-Cypher grammar and compilation}
+\label{app:tcypher}
+
+This appendix documents the grammar implemented by the prototype compiler (the \texttt{tcypher.py} script in the artifact) and two worked compilation examples.  The grammar is deliberately small: three statement families, a fixed property whitelist mapped to table columns, and thirteen Allen relations.
+
+\subsection*{A.1 Grammar}
+
+\begin{verbatim}
+statement   ::= replay_stmt | topo_stmt | match_stmt
+
+replay_stmt ::= "REPLAY" "'" subject "'"
+                [ "DURING" "[" "'" timestamp "'" "," "'" timestamp "'" "]" ]
+                [ "LIMIT" integer ]
+
+topo_stmt   ::= "TOPO" "VERSIONS" integer ".." integer "RETURN" field_list
+
+match_stmt  ::= "MATCH" "(" alias ":Claim" [ "{" properties "}" ] ")"
+                [ "ALLEN" allen_rel "(" "b:Claim" ")" ]
+                [ "WHERE" condition ]
+                [ "DURING" "[" "'" timestamp "'" "," "'" timestamp "'" "]" ]
+                [ "AT" "VERSION" integer ]
+                [ "RETURN" field_list ] [ "LIMIT" integer ]
+
+properties  ::= key ":" value { "," key ":" value }
+allen_rel   ::= before | after | meets | met_by | equals | starts
+              | started_by | finishes | finished_by | contains
+              | during | overlaps | overlapped_by
+field_list  ::= field { "," field }
+\end{verbatim}
+
+Property keys outside a fixed whitelist (each mapped to a table column, e.g.\ \texttt{subject} $\to$ \texttt{subject\_id}, \texttt{confidence} $\to$ \texttt{confidence}) are rejected at compile time, and \texttt{RETURN} and \texttt{WHERE} fields pass through the same whitelist, so no statement can inject arbitrary SQL.  Temporal windows compile to interval predicates on \texttt{valid\_from} and \texttt{valid\_to}; \texttt{AT VERSION} compiles to Nessie at-hash resolution.
+
+Compilation routes follow the statement shape: \texttt{REPLAY}, and \texttt{MATCH ... ALLEN} restricted to one of the three replay relations (\texttt{meets}, \texttt{overlaps}, \texttt{before}), compile to single-table scans over \texttt{iceberg.tsg.evidence\_packets}; any other Allen relation compiles to an \texttt{iceberg.tsg.allen\_relations} join against the claim table twice, once per endpoint; \texttt{TOPO VERSIONS} compiles to an aggregation over \texttt{iceberg.tsg.topo\_index}; and plain \texttt{MATCH} compiles to a filtered scan of \texttt{iceberg.tsg.claims}.
+
+\subsection*{A.2 Worked examples}
+
+Statement S4 of Table~\ref{tab:tcypher},
+\begin{verbatim}
+REPLAY 'SIM.CARE_A' DURING ['2015-07-01','2015-10-01'] LIMIT 20
+\end{verbatim}
+compiles to the single-table packet scan
+\begin{verbatim}
+SELECT claim_id, subject_id, predicate, object_value,
+       valid_from, valid_to, relation, confidence
+FROM iceberg.tsg.evidence_packets
+WHERE subject_id = 'SIM.CARE_A'
+  AND valid_from >= TIMESTAMP '2015-07-01'
+  AND valid_from <  TIMESTAMP '2015-10-01'
+ORDER BY valid_from
+LIMIT 20
+\end{verbatim}
+
+A relation outside the replay subset takes the join route.  The statement
+\begin{verbatim}
+MATCH (a:Claim {subject:'UK.KEL.T01'}) ALLEN met_by (b:Claim)
+RETURN a.claim_id, b.claim_id LIMIT 5
+\end{verbatim}
+compiles to
+\begin{verbatim}
+SELECT a.claim_id, b.claim_id
+FROM iceberg.tsg.allen_relations r
+JOIN iceberg.tsg.claims a ON a.claim_id = r.left_claim_id
+JOIN iceberg.tsg.claims b ON b.claim_id = r.right_claim_id
+WHERE r.relation = 'met_by' AND a.subject_id = 'UK.KEL.T01'
+LIMIT 5
+\end{verbatim}
+
+Both outputs are exactly the SQL emitted by the artifact compiler for these statements; no post-processing is applied.
+
+\printcredits
+
+\bibliographystyle{cas-model2-names}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,16 @@
+qid,label,run,elapsed_ms,wall_ms,queued_ms,proc_rows,proc_bytes,physical_bytes,peak_mb,client_ms,result
+J1,"跨数据集等值JOIN 小x小 (kelmarsh_1 x penmanshiel_01, 2022)",1,473,202,0,157680,2901657,2055930,3.8,481,matched_10min=52560 | mean_ws_diff=-1.5741
+J1,"跨数据集等值JOIN 小x小 (kelmarsh_1 x penmanshiel_01, 2022)",2,405,201,1,157680,2901657,2055930,3.8,421,matched_10min=52560 | mean_ws_diff=-1.5741
+J1,"跨数据集等值JOIN 小x小 (kelmarsh_1 x penmanshiel_01, 2022)",3,403,209,0,157680,2901657,2055930,3.8,417,matched_10min=52560 | mean_ws_diff=-1.5741
+J2,跨数据集 12表UNION 小时聚合 shuffle JOIN,1,1547,14312,0,1051200,32456588,26833148,8.4,1564,hours_matched=8760 | mean_ws_diff=-1.3599 | mean_pw_diff=43257.8
+J2,跨数据集 12表UNION 小时聚合 shuffle JOIN,2,1675,16066,0,1051200,32456588,26833148,17.2,1695,hours_matched=8760 | mean_ws_diff=-1.3599 | mean_pw_diff=43257.8
+J2,跨数据集 12表UNION 小时聚合 shuffle JOIN,3,1513,13956,1,1051200,32456588,26833148,11.8,1530,hours_matched=8760 | mean_ws_diff=-1.3599 | mean_pw_diff=43257.8
+J3,"范围JOIN 对照 turbine_data x status 时间窗 (kelmarsh_1, 2022)",1,4485,4404,0,75330,1178448,934512,1.4,4508,scada_rows_in_status=13993 | distinct_codes=56
+J3,"范围JOIN 对照 turbine_data x status 时间窗 (kelmarsh_1, 2022)",2,8209,8085,0,75330,1178448,934512,2.8,8231,scada_rows_in_status=13993 | distinct_codes=56
+J3,"范围JOIN 对照 turbine_data x status 时间窗 (kelmarsh_1, 2022)",3,8456,8276,1,75330,1178448,934512,1.4,8486,scada_rows_in_status=13993 | distinct_codes=56
+J4b,CARE datasets 完整性检查（修复验证）,1,72,10,1,54986,441502,441432,1.0,96,total_rows=54986 | non_null_rows=54986
+J4b,CARE datasets 完整性检查（修复验证）,2,69,10,0,54986,441502,441432,1.0,110,total_rows=54986 | non_null_rows=54986
+J4b,CARE datasets 完整性检查（修复验证）,3,80,8,1,54986,441502,441432,1.0,106,total_rows=54986 | non_null_rows=54986
+J5,CARE 故障标签 x 全部datasets 范围JOIN（修复后真列）,1,20668,497732,0,5243043,311580280,170141385,141.4,20724,farm=a | eid=0 | label=anomaly | descr=Generator bearing failure | samples=23202 | avg_pw_kw=0.5 | avg_ws=9.163
+J5,CARE 故障标签 x 全部datasets 范围JOIN（修复后真列）,2,9807,221864,0,5243043,311580280,170141385,179.4,9875,farm=a | eid=0 | label=anomaly | descr=Generator bearing failure | samples=23202 | avg_pw_kw=0.5 | avg_ws=9.163
+J5,CARE 故障标签 x 全部datasets 范围JOIN（修复后真列）,3,9933,239439,0,5243043,311580280,170141385,179.2,9963,farm=a | eid=0 | label=anomaly | descr=Generator bearing failure | samples=23202 | avg_pw_kw=0.5 | avg_ws=9.163

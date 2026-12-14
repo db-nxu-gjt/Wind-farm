@@ -1,0 +1,177 @@
+﻿qid,label,variant,run,elapsed_ms,client_ms,rows_returned
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,1,414,462,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,2,283,293,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,3,299,316,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,4,258,282,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,5,366,373,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,6,278,285,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,7,242,248,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,8,256,262,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,9,271,302,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,10,274,308,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,baseline,11,242,250,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,1,45,59,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,2,117,148,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,3,40,47,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,4,53,64,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,5,55,69,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,6,41,50,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,7,45,52,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,8,38,45,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,9,63,106,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,10,40,64,20
+P1,证据包 CARE_A 2015Q3 故障+Allen 邻接,precached,11,41,85,20
+P2,证据包 CARE_B 全历史故障+邻接,baseline,1,217,254,20
+P2,证据包 CARE_B 全历史故障+邻接,baseline,2,358,365,20
+P2,证据包 CARE_B 全历史故障+邻接,baseline,3,399,408,20
+P2,证据包 CARE_B 全历史故障+邻接,baseline,4,296,305,20
+P2,证据包 CARE_B 全历史故障+邻接,baseline,5,288,297,20
+P2,证据包 CARE_B 全历史故障+邻接,baseline,6,271,279,20
+P2,证据包 CARE_B 全历史故障+邻接,baseline,7,286,318,20
+P2,证据包 CARE_B 全历史故障+邻接,baseline,8,405,413,20
+P2,证据包 CARE_B 全历史故障+邻接,baseline,9,284,302,20
+P2,证据包 CARE_B 全历史故障+邻接,baseline,10,238,261,20
+P2,证据包 CARE_B 全历史故障+邻接,baseline,11,267,274,20
+P2,证据包 CARE_B 全历史故障+邻接,precached,1,42,49,20
+P2,证据包 CARE_B 全历史故障+邻接,precached,2,61,92,20
+P2,证据包 CARE_B 全历史故障+邻接,precached,3,42,77,20
+P2,证据包 CARE_B 全历史故障+邻接,precached,4,54,62,20
+P2,证据包 CARE_B 全历史故障+邻接,precached,5,43,109,20
+P2,证据包 CARE_B 全历史故障+邻接,precached,6,44,75,20
+P2,证据包 CARE_B 全历史故障+邻接,precached,7,62,123,20
+P2,证据包 CARE_B 全历史故障+邻接,precached,8,39,47,20
+P2,证据包 CARE_B 全历史故障+邻接,precached,9,82,88,20
+P2,证据包 CARE_B 全历史故障+邻接,precached,10,45,79,20
+P2,证据包 CARE_B 全历史故障+邻接,precached,11,41,48,20
+P3,证据包 CARE_C 全历史故障+邻接,baseline,1,310,317,20
+P3,证据包 CARE_C 全历史故障+邻接,baseline,2,329,336,20
+P3,证据包 CARE_C 全历史故障+邻接,baseline,3,246,253,20
+P3,证据包 CARE_C 全历史故障+邻接,baseline,4,248,255,20
+P3,证据包 CARE_C 全历史故障+邻接,baseline,5,276,337,20
+P3,证据包 CARE_C 全历史故障+邻接,baseline,6,219,226,20
+P3,证据包 CARE_C 全历史故障+邻接,baseline,7,246,264,20
+P3,证据包 CARE_C 全历史故障+邻接,baseline,8,263,270,20
+P3,证据包 CARE_C 全历史故障+邻接,baseline,9,263,271,20
+P3,证据包 CARE_C 全历史故障+邻接,baseline,10,279,286,20
+P3,证据包 CARE_C 全历史故障+邻接,baseline,11,241,247,20
+P3,证据包 CARE_C 全历史故障+邻接,precached,1,43,51,20
+P3,证据包 CARE_C 全历史故障+邻接,precached,2,41,64,20
+P3,证据包 CARE_C 全历史故障+邻接,precached,3,60,81,20
+P3,证据包 CARE_C 全历史故障+邻接,precached,4,45,66,20
+P3,证据包 CARE_C 全历史故障+邻接,precached,5,39,80,20
+P3,证据包 CARE_C 全历史故障+邻接,precached,6,38,46,20
+P3,证据包 CARE_C 全历史故障+邻接,precached,7,42,50,20
+P3,证据包 CARE_C 全历史故障+邻接,precached,8,46,97,20
+P3,证据包 CARE_C 全历史故障+邻接,precached,9,39,59,20
+P3,证据包 CARE_C 全历史故障+邻接,precached,10,38,45,20
+P3,证据包 CARE_C 全历史故障+邻接,precached,11,51,87,20
+P4,状态区间 KEL.T01 2016 全年,baseline,1,579,606,20
+P4,状态区间 KEL.T01 2016 全年,baseline,2,452,484,20
+P4,状态区间 KEL.T01 2016 全年,baseline,3,418,444,20
+P4,状态区间 KEL.T01 2016 全年,baseline,4,521,527,20
+P4,状态区间 KEL.T01 2016 全年,baseline,5,464,474,20
+P4,状态区间 KEL.T01 2016 全年,baseline,6,426,434,20
+P4,状态区间 KEL.T01 2016 全年,baseline,7,384,391,20
+P4,状态区间 KEL.T01 2016 全年,baseline,8,546,565,20
+P4,状态区间 KEL.T01 2016 全年,baseline,9,491,498,20
+P4,状态区间 KEL.T01 2016 全年,baseline,10,443,477,20
+P4,状态区间 KEL.T01 2016 全年,baseline,11,487,494,20
+P4,状态区间 KEL.T01 2016 全年,precached,1,48,57,20
+P4,状态区间 KEL.T01 2016 全年,precached,2,50,59,20
+P4,状态区间 KEL.T01 2016 全年,precached,3,47,57,20
+P4,状态区间 KEL.T01 2016 全年,precached,4,41,49,20
+P4,状态区间 KEL.T01 2016 全年,precached,5,42,86,20
+P4,状态区间 KEL.T01 2016 全年,precached,6,43,61,20
+P4,状态区间 KEL.T01 2016 全年,precached,7,43,51,20
+P4,状态区间 KEL.T01 2016 全年,precached,8,43,52,20
+P4,状态区间 KEL.T01 2016 全年,precached,9,42,51,20
+P4,状态区间 KEL.T01 2016 全年,precached,10,45,64,20
+P4,状态区间 KEL.T01 2016 全年,precached,11,43,74,20
+P5,状态区间 PEN.T05 2021 全年,baseline,1,474,482,20
+P5,状态区间 PEN.T05 2021 全年,baseline,2,534,542,20
+P5,状态区间 PEN.T05 2021 全年,baseline,3,414,423,20
+P5,状态区间 PEN.T05 2021 全年,baseline,4,455,463,20
+P5,状态区间 PEN.T05 2021 全年,baseline,5,450,459,20
+P5,状态区间 PEN.T05 2021 全年,baseline,6,501,509,20
+P5,状态区间 PEN.T05 2021 全年,baseline,7,737,745,20
+P5,状态区间 PEN.T05 2021 全年,baseline,8,537,545,20
+P5,状态区间 PEN.T05 2021 全年,baseline,9,454,462,20
+P5,状态区间 PEN.T05 2021 全年,baseline,10,437,445,20
+P5,状态区间 PEN.T05 2021 全年,baseline,11,425,433,20
+P5,状态区间 PEN.T05 2021 全年,precached,1,39,46,20
+P5,状态区间 PEN.T05 2021 全年,precached,2,59,118,20
+P5,状态区间 PEN.T05 2021 全年,precached,3,44,92,20
+P5,状态区间 PEN.T05 2021 全年,precached,4,44,65,20
+P5,状态区间 PEN.T05 2021 全年,precached,5,42,49,20
+P5,状态区间 PEN.T05 2021 全年,precached,6,74,116,20
+P5,状态区间 PEN.T05 2021 全年,precached,7,45,76,20
+P5,状态区间 PEN.T05 2021 全年,precached,8,60,91,20
+P5,状态区间 PEN.T05 2021 全年,precached,9,57,77,20
+P5,状态区间 PEN.T05 2021 全年,precached,10,39,50,20
+P5,状态区间 PEN.T05 2021 全年,precached,11,74,120,20
+P6,状态区间 KEL.T03 2019-2020,baseline,1,443,474,20
+P6,状态区间 KEL.T03 2019-2020,baseline,2,459,466,20
+P6,状态区间 KEL.T03 2019-2020,baseline,3,507,532,20
+P6,状态区间 KEL.T03 2019-2020,baseline,4,419,454,20
+P6,状态区间 KEL.T03 2019-2020,baseline,5,440,447,20
+P6,状态区间 KEL.T03 2019-2020,baseline,6,417,424,20
+P6,状态区间 KEL.T03 2019-2020,baseline,7,463,487,20
+P6,状态区间 KEL.T03 2019-2020,baseline,8,502,510,20
+P6,状态区间 KEL.T03 2019-2020,baseline,9,453,460,20
+P6,状态区间 KEL.T03 2019-2020,baseline,10,455,482,20
+P6,状态区间 KEL.T03 2019-2020,baseline,11,395,426,20
+P6,状态区间 KEL.T03 2019-2020,precached,1,56,63,20
+P6,状态区间 KEL.T03 2019-2020,precached,2,46,76,20
+P6,状态区间 KEL.T03 2019-2020,precached,3,68,92,20
+P6,状态区间 KEL.T03 2019-2020,precached,4,59,108,20
+P6,状态区间 KEL.T03 2019-2020,precached,5,48,62,20
+P6,状态区间 KEL.T03 2019-2020,precached,6,64,74,20
+P6,状态区间 KEL.T03 2019-2020,precached,7,46,53,20
+P6,状态区间 KEL.T03 2019-2020,precached,8,47,54,20
+P6,状态区间 KEL.T03 2019-2020,precached,9,42,73,20
+P6,状态区间 KEL.T03 2019-2020,precached,10,50,59,20
+P6,状态区间 KEL.T03 2019-2020,precached,11,61,78,20
+P7,拓扑绑定 version 0-2 聚合,baseline,1,128,137,3
+P7,拓扑绑定 version 0-2 聚合,baseline,2,167,173,3
+P7,拓扑绑定 version 0-2 聚合,baseline,3,149,160,3
+P7,拓扑绑定 version 0-2 聚合,baseline,4,155,162,3
+P7,拓扑绑定 version 0-2 聚合,baseline,5,199,218,3
+P7,拓扑绑定 version 0-2 聚合,baseline,6,155,186,3
+P7,拓扑绑定 version 0-2 聚合,baseline,7,124,168,3
+P7,拓扑绑定 version 0-2 聚合,baseline,8,131,137,3
+P7,拓扑绑定 version 0-2 聚合,baseline,9,205,216,3
+P7,拓扑绑定 version 0-2 聚合,baseline,10,173,203,3
+P7,拓扑绑定 version 0-2 聚合,baseline,11,172,200,3
+P7,拓扑绑定 version 0-2 聚合,precached,1,67,103,3
+P7,拓扑绑定 version 0-2 聚合,precached,2,27,58,3
+P7,拓扑绑定 version 0-2 聚合,precached,3,26,59,3
+P7,拓扑绑定 version 0-2 聚合,precached,4,23,31,3
+P7,拓扑绑定 version 0-2 聚合,precached,5,24,32,3
+P7,拓扑绑定 version 0-2 聚合,precached,6,62,82,3
+P7,拓扑绑定 version 0-2 聚合,precached,7,29,62,3
+P7,拓扑绑定 version 0-2 聚合,precached,8,28,86,3
+P7,拓扑绑定 version 0-2 聚合,precached,9,49,71,3
+P7,拓扑绑定 version 0-2 聚合,precached,10,26,65,3
+P7,拓扑绑定 version 0-2 聚合,precached,11,46,80,3
+P8,拓扑绑定 version 500-504 聚合,baseline,1,154,185,5
+P8,拓扑绑定 version 500-504 聚合,baseline,2,183,192,5
+P8,拓扑绑定 version 500-504 聚合,baseline,3,156,164,5
+P8,拓扑绑定 version 500-504 聚合,baseline,4,159,195,5
+P8,拓扑绑定 version 500-504 聚合,baseline,5,181,216,5
+P8,拓扑绑定 version 500-504 聚合,baseline,6,156,188,5
+P8,拓扑绑定 version 500-504 聚合,baseline,7,149,193,5
+P8,拓扑绑定 version 500-504 聚合,baseline,8,131,140,5
+P8,拓扑绑定 version 500-504 聚合,baseline,9,101,137,5
+P8,拓扑绑定 version 500-504 聚合,baseline,10,130,137,5
+P8,拓扑绑定 version 500-504 聚合,baseline,11,141,150,5
+P8,拓扑绑定 version 500-504 聚合,precached,1,48,91,5
+P8,拓扑绑定 version 500-504 聚合,precached,2,34,78,5
+P8,拓扑绑定 version 500-504 聚合,precached,3,50,57,5
+P8,拓扑绑定 version 500-504 聚合,precached,4,27,34,5
+P8,拓扑绑定 version 500-504 聚合,precached,5,27,33,5
+P8,拓扑绑定 version 500-504 聚合,precached,6,27,35,5
+P8,拓扑绑定 version 500-504 聚合,precached,7,32,40,5
+P8,拓扑绑定 version 500-504 聚合,precached,8,42,50,5
+P8,拓扑绑定 version 500-504 聚合,precached,9,41,95,5
+P8,拓扑绑定 version 500-504 聚合,precached,10,86,97,5
+P8,拓扑绑定 version 500-504 聚合,precached,11,30,70,5

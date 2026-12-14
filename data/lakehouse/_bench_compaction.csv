@@ -1,0 +1,4 @@
+stage,files,rows,scan_ms,resolve_ms
+head_before,2020,115140,58624,
+head_after,4,115140,369,
+old_minus1000,,86697,56753,49

@@ -1,0 +1,433 @@
+\begin{thebibliography}{45}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\href}[2]{#2}
+\providecommand{\path}[1]{#1}
+\providecommand{\DOIprefix}{doi:}
+\providecommand{\ArXivprefix}{arXiv:}
+\providecommand{\URLprefix}{URL: }
+\providecommand{\Pubmedprefix}{pmid:}
+\providecommand{\doi}[1]{\href{http://dx.doi.org/#1}{\path{#1}}}
+\providecommand{\Pubmed}[1]{\href{pmid:#1}{\path{#1}}}
+\providecommand{\bibinfo}[2]{#2}
+\ifx\xfnm\relax \def\xfnm[#1]{\unskip,\space#1}\fi
+%Type = Article
+\bibitem[{Allen(1983)}]{allen1983}
+\bibinfo{author}{Allen, J.F.}, \bibinfo{year}{1983}.
+\newblock \bibinfo{title}{Maintaining knowledge about temporal intervals}.
+\newblock \bibinfo{journal}{Communications of the ACM} \bibinfo{volume}{26},
+  \bibinfo{pages}{832--843}.
+\newblock \DOIprefix\doi{10.1145/182.358434}.
+%Type = Inproceedings
+\bibitem[{Andriamampianina et~al.(2022)Andriamampianina, Ravat, Song and
+  Vall{\`e}s-Parlangeau}]{andriamampianina2022querying}
+\bibinfo{author}{Andriamampianina, L.}, \bibinfo{author}{Ravat, F.},
+  \bibinfo{author}{Song, J.}, \bibinfo{author}{Vall{\`e}s-Parlangeau, N.},
+  \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Querying temporal property graphs}, in:
+  \bibinfo{booktitle}{Proceedings of the 34th International Conference on
+  Advanced Information Systems Engineering (CAiSE 2022)}, pp.
+  \bibinfo{pages}{355--370}.
+\newblock \DOIprefix\doi{10.1007/978-3-031-07472-1_21}.
+%Type = Misc
+\bibitem[{{Apache Software Foundation}(2026)}]{iceberg2026software}
+\bibinfo{author}{{Apache Software Foundation}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Apache iceberg}.
+\newblock \bibinfo{howpublished}{\url{https://iceberg.apache.org/}}.
+\newblock \bibinfo{note}{Open table format; accessed 2026-11-05}.
+%Type = Article
+\bibitem[{Armbrust et~al.(2020)Armbrust, Das, Sun, Yavuz, Zhu, Murthy, Torres,
+  van Hovell, Ionescu, {\L}uspa et~al.}]{armbrust2020delta}
+\bibinfo{author}{Armbrust, M.}, \bibinfo{author}{Das, T.},
+  \bibinfo{author}{Sun, L.}, \bibinfo{author}{Yavuz, B.}, \bibinfo{author}{Zhu,
+  S.}, \bibinfo{author}{Murthy, M.}, \bibinfo{author}{Torres, J.},
+  \bibinfo{author}{van Hovell, H.}, \bibinfo{author}{Ionescu, A.},
+  \bibinfo{author}{{\L}uspa, {\L}.}, et~al., \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{Delta lake: High-performance {ACID} table storage
+  over cloud object stores}.
+\newblock \bibinfo{journal}{Proceedings of the VLDB Endowment}
+  \bibinfo{volume}{13}, \bibinfo{pages}{3411--3424}.
+\newblock \DOIprefix\doi{10.14778/3415478.3415560}.
+%Type = Inproceedings
+\bibitem[{Armbrust et~al.(2021)Armbrust, Ghodsi, Xin and
+  Zaharia}]{armbrust2021lakehouse}
+\bibinfo{author}{Armbrust, M.}, \bibinfo{author}{Ghodsi, A.},
+  \bibinfo{author}{Xin, R.}, \bibinfo{author}{Zaharia, M.},
+  \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{Lakehouse: A new generation of open platforms that
+  unify data warehousing and advanced analytics}, in:
+  \bibinfo{booktitle}{Proceedings of the 11th Annual Conference on Innovative
+  Data Systems Research}.
+%Type = Book
+\bibitem[{Buchanan and Shortliffe(1984)}]{buchanan1984rule}
+\bibinfo{author}{Buchanan, B.G.}, \bibinfo{author}{Shortliffe, E.H.},
+  \bibinfo{year}{1984}.
+\newblock \bibinfo{title}{Rule-Based Expert Systems: The {MYCIN} Experiments of
+  the Stanford Heuristic Programming Project}.
+\newblock \bibinfo{publisher}{Addison-Wesley}, \bibinfo{address}{Reading, MA}.
+%Type = Inproceedings
+\bibitem[{Cai et~al.(2022)Cai, Xiang, Gao, Zhang, Li and Li}]{cai2022temporal}
+\bibinfo{author}{Cai, B.}, \bibinfo{author}{Xiang, Y.}, \bibinfo{author}{Gao,
+  L.}, \bibinfo{author}{Zhang, H.}, \bibinfo{author}{Li, Y.},
+  \bibinfo{author}{Li, J.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Temporal knowledge graph completion: A survey}, in:
+  \bibinfo{booktitle}{Proceedings of the Thirty-First International Joint
+  Conference on Artificial Intelligence}, pp. \bibinfo{pages}{5545--5553}.
+\newblock \DOIprefix\doi{10.24963/ijcai.2022/779}.
+%Type = Article
+\bibitem[{Debrouvier et~al.(2021)Debrouvier, Parodi, Perazzo, Soliani and
+  Vaisman}]{debrouvier2021tgql}
+\bibinfo{author}{Debrouvier, A.}, \bibinfo{author}{Parodi, E.},
+  \bibinfo{author}{Perazzo, M.}, \bibinfo{author}{Soliani, V.},
+  \bibinfo{author}{Vaisman, A.}, \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{A model and query language for temporal graphs}.
+\newblock \bibinfo{journal}{The VLDB Journal} \bibinfo{volume}{30},
+  \bibinfo{pages}{825--858}.
+\newblock \DOIprefix\doi{10.1007/s00778-021-00675-4}.
+%Type = Article
+\bibitem[{Dempster(1967)}]{dempster1967}
+\bibinfo{author}{Dempster, A.P.}, \bibinfo{year}{1967}.
+\newblock \bibinfo{title}{Upper and lower probabilities induced by a
+  multivalued mapping}.
+\newblock \bibinfo{journal}{The Annals of Mathematical Statistics}
+  \bibinfo{volume}{38}, \bibinfo{pages}{325--339}.
+\newblock \DOIprefix\doi{10.1214/aoms/1177698950}.
+%Type = Inproceedings
+\bibitem[{Deutsch et~al.(2022)Deutsch, Francis, Green, Hare, Li, Libkin,
+  Lindaaker, Marsault, Martens, Michels et~al.}]{deutsch2022gql}
+\bibinfo{author}{Deutsch, A.}, \bibinfo{author}{Francis, N.},
+  \bibinfo{author}{Green, A.}, \bibinfo{author}{Hare, K.}, \bibinfo{author}{Li,
+  B.}, \bibinfo{author}{Libkin, L.}, \bibinfo{author}{Lindaaker, T.},
+  \bibinfo{author}{Marsault, V.}, \bibinfo{author}{Martens, W.},
+  \bibinfo{author}{Michels, J.}, et~al., \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Graph pattern matching in {GQL} and {SQL/PGQ}}, in:
+  \bibinfo{booktitle}{Proceedings of the 2022 ACM SIGMOD International
+  Conference on Management of Data}, pp. \bibinfo{pages}{2246--2258}.
+\newblock \DOIprefix\doi{10.1145/3514221.3526057}.
+%Type = Article
+\bibitem[{Downs and Vogel(1993)}]{downs1993tep}
+\bibinfo{author}{Downs, J.J.}, \bibinfo{author}{Vogel, E.F.},
+  \bibinfo{year}{1993}.
+\newblock \bibinfo{title}{A plant-wide industrial process control problem}.
+\newblock \bibinfo{journal}{Computers \& Chemical Engineering}
+  \bibinfo{volume}{17}, \bibinfo{pages}{245--255}.
+\newblock \DOIprefix\doi{10.1016/0098-1354(93)80018-I}.
+%Type = Article
+\bibitem[{Ejlali et~al.(2024)Ejlali, Arian, Taghiyeh, Chambers, Sadeghi,
+  Taghiye, Cakdi and Handfield}]{ejlali2024railcar}
+\bibinfo{author}{Ejlali, M.}, \bibinfo{author}{Arian, E.},
+  \bibinfo{author}{Taghiyeh, S.}, \bibinfo{author}{Chambers, K.},
+  \bibinfo{author}{Sadeghi, A.H.}, \bibinfo{author}{Taghiye, E.},
+  \bibinfo{author}{Cakdi, D.}, \bibinfo{author}{Handfield, R.B.},
+  \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{Developing hybrid machine learning models to assign
+  health score to railcar fleets for optimal decision making}.
+\newblock \bibinfo{journal}{Expert Systems with Applications}
+  \bibinfo{volume}{250}, \bibinfo{pages}{123931}.
+\newblock \DOIprefix\doi{10.1016/j.eswa.2024.123931}.
+%Type = Inproceedings
+\bibitem[{Francis et~al.(2018)Francis, Green, Guagliardo, Libkin, Lindaaker,
+  Marsault, Plantikow, Rydberg, Selmer and Taylor}]{francis2018cypher}
+\bibinfo{author}{Francis, N.}, \bibinfo{author}{Green, A.},
+  \bibinfo{author}{Guagliardo, P.}, \bibinfo{author}{Libkin, L.},
+  \bibinfo{author}{Lindaaker, T.}, \bibinfo{author}{Marsault, V.},
+  \bibinfo{author}{Plantikow, S.}, \bibinfo{author}{Rydberg, M.},
+  \bibinfo{author}{Selmer, P.}, \bibinfo{author}{Taylor, A.},
+  \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{Cypher: An evolving query language for property
+  graphs}, in: \bibinfo{booktitle}{Proceedings of the 2018 ACM SIGMOD
+  International Conference on Management of Data}, pp.
+  \bibinfo{pages}{1433--1445}.
+\newblock \DOIprefix\doi{10.1145/3183713.3190657}.
+%Type = Misc
+\bibitem[{G{\"u}ck et~al.(2024)G{\"u}ck, Roelofs and
+  Faulstich}]{care2024dataset}
+\bibinfo{author}{G{\"u}ck, C.}, \bibinfo{author}{Roelofs, C.M.A.},
+  \bibinfo{author}{Faulstich, S.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{{CARE to Compare}: A real-world dataset for anomaly
+  detection in wind turbine data}.
+\newblock \DOIprefix\doi{10.5281/zenodo.10958775}.
+  \bibinfo{note}{arXiv:2404.10320}.
+%Type = Article
+\bibitem[{Hersbach et~al.(2020)Hersbach, Bell, Berrisford, Hirahara,
+  Hor{\'a}nyi, Mu{\~n}oz-Sabater, Nicolas, Peubey, Radu, Schepers
+  et~al.}]{hersbach2020era5}
+\bibinfo{author}{Hersbach, H.}, \bibinfo{author}{Bell, B.},
+  \bibinfo{author}{Berrisford, P.}, \bibinfo{author}{Hirahara, S.},
+  \bibinfo{author}{Hor{\'a}nyi, A.}, \bibinfo{author}{Mu{\~n}oz-Sabater, J.},
+  \bibinfo{author}{Nicolas, J.}, \bibinfo{author}{Peubey, C.},
+  \bibinfo{author}{Radu, R.}, \bibinfo{author}{Schepers, D.}, et~al.,
+  \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{The {ERA5} global reanalysis}.
+\newblock \bibinfo{journal}{Quarterly Journal of the Royal Meteorological
+  Society} \bibinfo{volume}{146}, \bibinfo{pages}{1999--2049}.
+\newblock \DOIprefix\doi{10.1002/qj.3803}.
+%Type = Article
+\bibitem[{Jensen and Snodgrass(1999)}]{jensen1999temporal}
+\bibinfo{author}{Jensen, C.S.}, \bibinfo{author}{Snodgrass, R.T.},
+  \bibinfo{year}{1999}.
+\newblock \bibinfo{title}{Temporal data management}.
+\newblock \bibinfo{journal}{IEEE Transactions on Knowledge and Data
+  Engineering} \bibinfo{volume}{11}, \bibinfo{pages}{36--44}.
+\newblock \DOIprefix\doi{10.1109/69.755614}.
+%Type = Article
+\bibitem[{Ji et~al.(2022)Ji, Pan, Cambria, Marttinen and Yu}]{ji2022survey}
+\bibinfo{author}{Ji, S.}, \bibinfo{author}{Pan, S.}, \bibinfo{author}{Cambria,
+  E.}, \bibinfo{author}{Marttinen, P.}, \bibinfo{author}{Yu, P.S.},
+  \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{A survey on knowledge graphs: Representation,
+  acquisition, and applications}.
+\newblock \bibinfo{journal}{IEEE Transactions on Neural Networks and Learning
+  Systems} \bibinfo{volume}{33}, \bibinfo{pages}{494--514}.
+\newblock \DOIprefix\doi{10.1109/TNNLS.2021.3070843}.
+%Type = Inproceedings
+\bibitem[{Jiang et~al.(2025a)Jiang, Feng, Wang, Han and
+  Cheng}]{jiang2025domain}
+\bibinfo{author}{Jiang, G.}, \bibinfo{author}{Feng, H.}, \bibinfo{author}{Wang,
+  L.}, \bibinfo{author}{Han, Y.}, \bibinfo{author}{Cheng, X.},
+  \bibinfo{year}{2025}a.
+\newblock \bibinfo{title}{Domain knowledge embedded heterogeneous graph
+  learning for wind turbine fault diagnosis}, in: \bibinfo{booktitle}{2025 CAA
+  Symposium on Fault Detection, Supervision, and Safety for Technical Processes
+  (SAFEPROCESS)}, \bibinfo{publisher}{IEEE}.
+%Type = Article
+\bibitem[{Jiang et~al.(2025b)Jiang, Chen, Song, Hang and
+  Wang}]{jiang2025scypher}
+\bibinfo{author}{Jiang, T.}, \bibinfo{author}{Chen, G.}, \bibinfo{author}{Song,
+  M.}, \bibinfo{author}{Hang, H.}, \bibinfo{author}{Wang, H.},
+  \bibinfo{year}{2025}b.
+\newblock \bibinfo{title}{S-cypher: Temporal query language on the temporal
+  property graph model}.
+\newblock \bibinfo{journal}{Journal of National University of Defense
+  Technology} \bibinfo{volume}{47}, \bibinfo{pages}{41--50}.
+\newblock \DOIprefix\doi{10.11887/j.cn.202503005}.
+%Type = Article
+\bibitem[{Ju et~al.(2024)Ju, Zhao, Luis, Liang, Dong, Dong and
+  Giannakis}]{ju2024fmea}
+\bibinfo{author}{Ju, Y.}, \bibinfo{author}{Zhao, Q.}, \bibinfo{author}{Luis,
+  M.}, \bibinfo{author}{Liang, Y.}, \bibinfo{author}{Dong, J.},
+  \bibinfo{author}{Dong, P.}, \bibinfo{author}{Giannakis, M.},
+  \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{A novel framework for fmea using evidential bwm and
+  smaa-marcos method}.
+\newblock \bibinfo{journal}{Expert Systems with Applications}
+  \bibinfo{volume}{243}, \bibinfo{pages}{122796}.
+\newblock \DOIprefix\doi{10.1016/j.eswa.2023.122796}.
+%Type = Article
+\bibitem[{Liu et~al.(2025)Liu, Wang, Xie, Luo and Su}]{liu2025flevo}
+\bibinfo{author}{Liu, R.}, \bibinfo{author}{Wang, X.}, \bibinfo{author}{Xie,
+  S.}, \bibinfo{author}{Luo, X.}, \bibinfo{author}{Su, H.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Fl-evo: Jointly modeling fact and logic evolution
+  patterns for temporal knowledge graph reasoning}.
+\newblock \bibinfo{journal}{Expert Systems with Applications}
+  \bibinfo{volume}{286}, \bibinfo{pages}{128081}.
+\newblock \DOIprefix\doi{10.1016/j.eswa.2025.128081}.
+%Type = Inproceedings
+\bibitem[{Marot et~al.(2021)Marot, Donnot, Dulac-Arnold, Kelly, O'Sullivan,
+  Viebahn, Awad, Guyon, Panciatici and Romero}]{marot2020grid2op}
+\bibinfo{author}{Marot, A.}, \bibinfo{author}{Donnot, B.},
+  \bibinfo{author}{Dulac-Arnold, G.}, \bibinfo{author}{Kelly, A.},
+  \bibinfo{author}{O'Sullivan, A.}, \bibinfo{author}{Viebahn, J.},
+  \bibinfo{author}{Awad, M.}, \bibinfo{author}{Guyon, I.},
+  \bibinfo{author}{Panciatici, P.}, \bibinfo{author}{Romero, C.},
+  \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{Learning to run a power network challenge: A
+  retrospective analysis}, in: \bibinfo{booktitle}{Proceedings of the NeurIPS
+  2020 Competition and Demonstration Track}, pp. \bibinfo{pages}{112--132}.
+%Type = Article
+\bibitem[{Nebel and B{\"u}rckert(1995)}]{nebel1995reasoning}
+\bibinfo{author}{Nebel, B.}, \bibinfo{author}{B{\"u}rckert, H.J.},
+  \bibinfo{year}{1995}.
+\newblock \bibinfo{title}{Reasoning about temporal relations: A maximal
+  tractable subclass of {Allen's} interval algebra}.
+\newblock \bibinfo{journal}{Journal of the ACM} \bibinfo{volume}{42},
+  \bibinfo{pages}{43--66}.
+\newblock \DOIprefix\doi{10.1145/200836.200848}.
+%Type = Misc
+\bibitem[{{NebulaGraph Contributors}(2026)}]{nebula2026software}
+\bibinfo{author}{{NebulaGraph Contributors}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Nebulagraph: Distributed graph database}.
+\newblock \bibinfo{howpublished}{\url{https://nebula-graph.io/}}.
+\newblock \bibinfo{note}{Open-source graph database; accessed 2026-11-05}.
+%Type = Misc
+\bibitem[{{Neo4j, Inc.}(2026)}]{neo4j2026software}
+\bibinfo{author}{{Neo4j, Inc.}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Neo4j graph database}.
+\newblock \bibinfo{howpublished}{\url{https://neo4j.com/}}.
+\newblock \bibinfo{note}{Open-source graph database; accessed 2026-11-05}.
+%Type = Article
+\bibitem[{Pan et~al.(2025)Pan, Liu, Wei and Liu}]{pan2025bearing}
+\bibinfo{author}{Pan, D.}, \bibinfo{author}{Liu, Y.}, \bibinfo{author}{Wei,
+  Y.}, \bibinfo{author}{Liu, Y.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{A two-stage health prognostics with spatiotemporal
+  feature representation and uncertainty quantification for bearings}.
+\newblock \bibinfo{journal}{Expert Systems with Applications}
+  \bibinfo{volume}{268}, \bibinfo{pages}{126111}.
+\newblock \DOIprefix\doi{10.1016/j.eswa.2024.126111}.
+%Type = Misc
+\bibitem[{Plumley(2022)}]{plumley2022kelmarsh}
+\bibinfo{author}{Plumley, C.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Kelmarsh wind farm data}.
+\newblock \DOIprefix\doi{10.5281/zenodo.5841834}. \bibinfo{note}{public
+  10-minute SCADA research dataset}.
+%Type = Misc
+\bibitem[{Plumley and Takeuchi(2025)}]{plumley2025penmanshiel}
+\bibinfo{author}{Plumley, C.}, \bibinfo{author}{Takeuchi, R.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Penmanshiel wind farm data}.
+\newblock \DOIprefix\doi{10.5281/zenodo.16807304}. \bibinfo{note}{version 3,
+  public 10-minute SCADA research dataset covering 2016--2024}.
+%Type = Misc
+\bibitem[{{Project Nessie}(2026)}]{nessie2026software}
+\bibinfo{author}{{Project Nessie}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Nessie: Transactional catalog for data lakes}.
+\newblock \bibinfo{howpublished}{\url{https://projectnessie.org/}}.
+\newblock \bibinfo{note}{Version 0.104.2 used in this study; accessed
+  2026-11-05}.
+%Type = Article
+\bibitem[{Pérez-Pérez et~al.(2024)Pérez-Pérez, Puig, López-Estrada,
+  Valencia-Palomo, Santos-Ruiz and Osorio-Gordillo}]{perez2024manfis}
+\bibinfo{author}{Pérez-Pérez, E.J.}, \bibinfo{author}{Puig, V.},
+  \bibinfo{author}{López-Estrada, F.R.}, \bibinfo{author}{Valencia-Palomo,
+  G.}, \bibinfo{author}{Santos-Ruiz, I.}, \bibinfo{author}{Osorio-Gordillo,
+  G.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{Robust fault diagnosis of wind turbines based on
+  manfis and zonotopic observers}.
+\newblock \bibinfo{journal}{Expert Systems with Applications}
+  \bibinfo{volume}{235}, \bibinfo{pages}{121095}.
+\newblock \DOIprefix\doi{10.1016/j.eswa.2023.121095}.
+%Type = Inproceedings
+\bibitem[{Raasveldt and M{\"u}hleisen(2019)}]{raasveldt2019duckdb}
+\bibinfo{author}{Raasveldt, M.}, \bibinfo{author}{M{\"u}hleisen, H.},
+  \bibinfo{year}{2019}.
+\newblock \bibinfo{title}{Duckdb: An embeddable analytical database}, in:
+  \bibinfo{booktitle}{Proceedings of the 2019 ACM SIGMOD International
+  Conference on Management of Data}, pp. \bibinfo{pages}{1981--1984}.
+\newblock \DOIprefix\doi{10.1145/3299869.3320212}.
+%Type = Misc
+\bibitem[{{SeaweedFS Contributors}(2026)}]{seaweedfs2026software}
+\bibinfo{author}{{SeaweedFS Contributors}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Seaweedfs: Distributed object store and file system}.
+\newblock \bibinfo{howpublished}{\url{https://seaweedfs.github.io/}}.
+\newblock \bibinfo{note}{Version 4.48 used in this study; accessed 2026-11-05}.
+%Type = Inproceedings
+\bibitem[{Sethi et~al.(2019)Sethi, Traverso, Sundstrom, Phillips, Xie, Sun,
+  Yegitbasi, Jin, Hwang, Shingte et~al.}]{sethi2019presto}
+\bibinfo{author}{Sethi, R.}, \bibinfo{author}{Traverso, M.},
+  \bibinfo{author}{Sundstrom, D.}, \bibinfo{author}{Phillips, D.},
+  \bibinfo{author}{Xie, W.}, \bibinfo{author}{Sun, Y.},
+  \bibinfo{author}{Yegitbasi, N.}, \bibinfo{author}{Jin, H.},
+  \bibinfo{author}{Hwang, E.}, \bibinfo{author}{Shingte, N.}, et~al.,
+  \bibinfo{year}{2019}.
+\newblock \bibinfo{title}{Presto: {SQL} on everything}, in:
+  \bibinfo{booktitle}{Proceedings of the 35th IEEE International Conference on
+  Data Engineering}, pp. \bibinfo{pages}{1802--1813}.
+\newblock \DOIprefix\doi{10.1109/ICDE.2019.00196}.
+%Type = Book
+\bibitem[{Shafer(1976)}]{shafer1976}
+\bibinfo{author}{Shafer, G.}, \bibinfo{year}{1976}.
+\newblock \bibinfo{title}{A Mathematical Theory of Evidence}.
+\newblock \bibinfo{publisher}{Princeton University Press},
+  \bibinfo{address}{Princeton, NJ}.
+%Type = Article
+\bibitem[{Smets(1990)}]{smets1990}
+\bibinfo{author}{Smets, P.}, \bibinfo{year}{1990}.
+\newblock \bibinfo{title}{The combination of evidence in the transferable
+  belief model}.
+\newblock \bibinfo{journal}{IEEE Transactions on Pattern Analysis and Machine
+  Intelligence} \bibinfo{volume}{12}, \bibinfo{pages}{447--458}.
+\newblock \DOIprefix\doi{10.1109/34.55104}.
+%Type = Book
+\bibitem[{Snodgrass(1995)}]{snodgrass1995tsql2}
+\bibinfo{author}{Snodgrass, R.T.}, \bibinfo{year}{1995}.
+\newblock \bibinfo{title}{The TSQL2 Temporal Query Language}.
+\newblock \bibinfo{publisher}{Kluwer Academic Publishers},
+  \bibinfo{address}{Boston}.
+%Type = Article
+\bibitem[{Tchakoua et~al.(2014)Tchakoua, Wamkeue, Ouhrouche, Slaoui-Hasnaoui,
+  Tameghe and Ekemb}]{tchakoua2014wind}
+\bibinfo{author}{Tchakoua, P.}, \bibinfo{author}{Wamkeue, R.},
+  \bibinfo{author}{Ouhrouche, M.}, \bibinfo{author}{Slaoui-Hasnaoui, F.},
+  \bibinfo{author}{Tameghe, T.A.}, \bibinfo{author}{Ekemb, G.},
+  \bibinfo{year}{2014}.
+\newblock \bibinfo{title}{Wind turbine condition monitoring: State-of-the-art
+  review, new trends, and future challenges}.
+\newblock \bibinfo{journal}{Energies} \bibinfo{volume}{7},
+  \bibinfo{pages}{2595--2630}.
+\newblock \DOIprefix\doi{10.3390/en7042595}.
+%Type = Misc
+\bibitem[{{Timescale, Inc.}(2026)}]{timescale2026software}
+\bibinfo{author}{{Timescale, Inc.}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Timescaledb}.
+\newblock \bibinfo{howpublished}{\url{https://www.timescale.com/}}.
+\newblock \bibinfo{note}{Time-series extension for PostgreSQL; accessed
+  2026-11-05}.
+%Type = Article
+\bibitem[{Wang and Yin(2024)}]{wang2024compound}
+\bibinfo{author}{Wang, T.}, \bibinfo{author}{Yin, L.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{A hybrid 3dse-cnn-2dlstm model for compound fault
+  detection of wind turbines}.
+\newblock \bibinfo{journal}{Expert Systems with Applications}
+  \bibinfo{volume}{242}, \bibinfo{pages}{122776}.
+\newblock \DOIprefix\doi{10.1016/j.eswa.2023.122776}.
+%Type = Article
+\bibitem[{Wang et~al.(2023)Wang, Liu, Liu, Ling and Zhang}]{wang2023robot}
+\bibinfo{author}{Wang, X.}, \bibinfo{author}{Liu, M.}, \bibinfo{author}{Liu,
+  C.}, \bibinfo{author}{Ling, L.}, \bibinfo{author}{Zhang, X.},
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{Data-driven and knowledge-based predictive
+  maintenance method for industrial robots for the production stability of
+  intelligent manufacturing}.
+\newblock \bibinfo{journal}{Expert Systems with Applications}
+  \bibinfo{volume}{234}, \bibinfo{pages}{121136}.
+\newblock \DOIprefix\doi{10.1016/j.eswa.2023.121136}.
+%Type = Article
+\bibitem[{Yang and Xu(2002)}]{yang2002evidential}
+\bibinfo{author}{Yang, J.B.}, \bibinfo{author}{Xu, D.L.}, \bibinfo{year}{2002}.
+\newblock \bibinfo{title}{On the evidential reasoning algorithm for multiple
+  attribute decision analysis under uncertainty}.
+\newblock \bibinfo{journal}{IEEE Transactions on Systems, Man, and Cybernetics
+  -- Part A: Systems and Humans} \bibinfo{volume}{32},
+  \bibinfo{pages}{289--304}.
+\newblock \DOIprefix\doi{10.1109/TSMCA.2002.802746}.
+%Type = Article
+\bibitem[{Yao et~al.(2025)Yao, Chen, Hu, Zhen and Xiang}]{yao2025diffusion}
+\bibinfo{author}{Yao, Q.}, \bibinfo{author}{Chen, B.}, \bibinfo{author}{Hu,
+  A.}, \bibinfo{author}{Zhen, D.}, \bibinfo{author}{Xiang, L.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{A novel diffusion model with shapley value analysis
+  for anomaly detection and identification of wind turbine}.
+\newblock \bibinfo{journal}{Expert Systems with Applications}
+  \bibinfo{volume}{284}, \bibinfo{pages}{127925}.
+\newblock \DOIprefix\doi{10.1016/j.eswa.2025.127925}.
+%Type = Article
+\bibitem[{Zadeh(1986)}]{zadeh1986}
+\bibinfo{author}{Zadeh, L.A.}, \bibinfo{year}{1986}.
+\newblock \bibinfo{title}{A simple view of the {Dempster-Shafer} theory of
+  evidence and its implication for the rule of combination}.
+\newblock \bibinfo{journal}{AI Magazine} \bibinfo{volume}{7},
+  \bibinfo{pages}{85--90}.
+\newblock \DOIprefix\doi{10.1609/aimag.v7i2.542}.
+%Type = Article
+\bibitem[{Zhang et~al.(2024a)Zhang, Liu, Liu, Li and Jiang}]{zhang2024francis}
+\bibinfo{author}{Zhang, F.}, \bibinfo{author}{Liu, J.}, \bibinfo{author}{Liu,
+  Y.}, \bibinfo{author}{Li, H.}, \bibinfo{author}{Jiang, X.},
+  \bibinfo{year}{2024}a.
+\newblock \bibinfo{title}{Data-model-interactive enhancement-based francis
+  turbine unit health condition assessment using graph driven health benchmark
+  model}.
+\newblock \bibinfo{journal}{Expert Systems with Applications}
+  \bibinfo{volume}{249}, \bibinfo{pages}{123724}.
+\newblock \DOIprefix\doi{10.1016/j.eswa.2024.123724}.
+%Type = Article
+\bibitem[{Zhang et~al.(2024b)Zhang, Hui, Mu and Tian}]{zhang2024lms}
+\bibinfo{author}{Zhang, J.}, \bibinfo{author}{Hui, B.}, \bibinfo{author}{Mu,
+  C.}, \bibinfo{author}{Tian, L.}, \bibinfo{year}{2024}b.
+\newblock \bibinfo{title}{Learning multi-graph structure for temporal knowledge
+  graph reasoning}.
+\newblock \bibinfo{journal}{Expert Systems with Applications}
+  \bibinfo{volume}{255}, \bibinfo{pages}{124561}.
+\newblock \DOIprefix\doi{10.1016/j.eswa.2024.124561}.
+
+\end{thebibliography}
